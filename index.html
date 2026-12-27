@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Akseptert risiko</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="description" content="En uke som CISO i Dingsverk AS. Ledelsen har full kontroll. De vet bare ikke på hva.">
+<meta name="theme-color" content="#0f4346">
+<meta property="og:title" content="Akseptert risiko">
+<meta property="og:description" content="En uke som CISO i Dingsverk AS. Ledelsen har full kontroll. De vet bare ikke på hva.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mr-afk.github.io/akseptert-risiko/">
+<meta property="og:image" content="https://mr-afk.github.io/akseptert-risiko/bilder/risiko.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="bilder/ikon-risiko.png">
+<link rel="apple-touch-icon" href="bilder/ikon-risiko.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<canvas id="c" aria-label="Kontoret til Dingsverk AS sett ovenfra"></canvas>
+
+<section id="title">
+  <canvas id="tc" aria-hidden="true"></canvas>
+  <div class="tt">
+    <h1>Akseptert risiko</h1>
+    <p>Fem dager som ny CISO i Dingsverk AS. Ledelsen har full kontroll. De vet bare ikke på hva.</p>
+  </div>
+  <div class="tb">
+    <button class="stor" id="ny">Møt på jobb</button>
+    <button class="stor lys" id="fortsett" hidden>Fortsett</button>
+    <div id="topp"></div>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div id="maal"></div>
+  <div class="rad">
+    <button id="lapp" aria-expanded="true"></button>
+    <div class="knapper"><button id="lyd" aria-label="Lyd av og på"></button><button id="meny" aria-label="Meny"></button></div>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="tid" hidden></div>
+<button id="act" hidden></button>
+
+<div id="dlg" hidden>
+  <canvas id="pc" width="240" height="240" aria-hidden="true"></canvas>
+  <div class="dt"><b id="dn"></b><p id="dx"></p><div id="dv"></div></div>
+  <span id="dm" aria-hidden="true"></span>
+</div>
+<div id="ov" hidden></div>
+
+<script>const JUL=false;</script>
+<script src="lyd.js"></script>
+<script src="tegn.js"></script>
+<script src="verden.js"></script>
+<script src="minispill.js"></script>
+<script src="historie.js"></script>
+<script src="oppstart.js"></script>
+</body>
+</html>

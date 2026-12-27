@@ -1,0 +1,17 @@
+{
+ "name": "Akseptert julerisiko",
+ "short_name": "Julerisiko",
+ "lang": "nb",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#14402f",
+ "theme_color": "#14402f",
+ "icons": [
+  {
+   "src": "../bilder/ikon-jul.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
