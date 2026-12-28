@@ -12,6 +12,80 @@ const åpne=()=>igang?DAGER[S.dag].oppdrag.filter(o=>!S.gjort.includes(o.id)&&(!
 const ferdigDag=()=>DAGER[S.dag].oppdrag.every(o=>S.gjort.includes(o.id));
 const verb=id=>({pc:'Bruk PC-en',ut:'Kjør hjem',kaffe:'Ta en kaffe',xp:'Se på XP-maskinen',printer:'Sjekk skriveren',server:'Se på serverne',bord:'Undersøk møtebordet',golf:'Putt en ball',bøtte:'Se i bøtta',geir:'Rør serveren til Geir',jord:'Se på traktoren',terminal:'Bruk terminalen',plakat:'Les plakaten'})[id];
 
+// Knappen sier hva du gjør. Her står det CISO-en faktisk sier (parentes = handling uten ord)
+const REPLIKK={
+ "Rør den bitte litt":"(Du tar på den med én finger.)",
+ "Si at det er en eksklusiv VIP-pålogging":"Dette er ikke to-faktor. Dette er en eksklusiv VIP-pålogging.",
+ "Vis henne prisen på ett døgn stans":"Ett døgn stans koster oss fire millioner kroner.",
+ "Gråt litt":"(Du gråter litt.)",
+ "Foreslå å kutte konsulenter i stedet":"Hva om vi kutter konsulenter i stedet?",
+ "Forby all KI, for alltid":"Nei! All KI er forbudt fra nå av. For alltid.",
+ "Få dataene slettet, og finn et godkjent verktøy sammen med henne":"Nei. Vi får dataene slettet, og så finner vi et godkjent verktøy sammen.",
+ "Be om eget horoskop":"Hva står det i horoskopet mitt?",
+ "Bytt passord og flytt den til gjestenettet":"Den får nytt passord og flyttes til gjestenettet.",
+ "Dra ut kontakten":"(Du drar ut kontakten. Det blir helt stille i kantina.)",
+ "Del inntektene med Solveig":"Skal vi dele inntektene, Solveig?",
+ "Bytt passordet, legg det i et hvelv og sjekk loggen":"Vi bytter passordet, legger det i et hvelv og sjekker hvem som har vært inne.",
+ "Slett linja i koden, så er det borte":"Bare slett linja i koden, så er det borte.",
+ "Kjør filen som heter disko.exe":"(Du kjører disko.exe. Selvfølgelig gjør du det.)",
+ "Send e-post til alle om at e-posten er nede":"Send en e-post til alle om at e-posten er nede.",
+ "Isoler de smittede maskinene og samle kriseteamet":"Isoler de smittede maskinene og samle kriseteamet. Ikke slett noe, vi trenger sporene.",
+ "Dra ut hovedsikringen i bygget":"Dra ut hovedsikringen!",
+ "Betal, det går fortest":"Bare betal. Det går fortest.",
+ "Be angriperen om faktura med 30 dagers forfall":"Si at vi må ha faktura. Med 30 dagers forfall.",
+ "Kjære Geir. Ja":"Ja. Kjære, kjære Geir.",
+ "Si det du vet, det du ikke vet, og når du ringer tilbake":"Vi er angrepet. Vi vet ikke omfanget ennå. Jeg ringer deg klokka 18 med det vi vet da.",
+ "Rop BINGO!":"BINGO!",
+ "Svelg det og nikk alvorlig":"(Du svelger det og nikker alvorlig.)",
+ "Hjelp ham, det tar bare ti minutter":"Kom, så ser vi på det. Det tar bare ti minutter.",
+ "Lån ham ditt passord så lenge":"Du kan låne passordet mitt så lenge.",
+ "Send ham til Stian":"Gå til Stian, du. Han hjelper deg.",
+ "Send alt":"Ja, bare send alt.",
+ "Send en tom fil og et hjerte":"Send dem en tom fil. Og et hjerte.",
+ "Bytt passord på alt, nå":"Vi bytter passord på alt. Nå.",
+ "Be henne slette innlegget":"Kan du slette innlegget? Med en gang?",
+ "Lik innlegget":"(Du liker innlegget.)",
+ "Forklar det én gang til":"Nei. Det er den linja som gjør at vi har et budsjett neste år også.",
+ "Døp den om til «vekst»":"Det er en skrivefeil. Det skal stå «vekst».",
+ "La henne ta litt":"Du kan få litt av den.",
+ "Syng":"(Du synger. Alle versene.)",
+ "Gjem deg i serverrommet":"Jeg må bare … se på en server. Lenge.",
+ "Send Stian":"Ta med Stian. Han elsker å synge.",
+ "Løp etter!":"(Du løper.)",
+ "Spør hvilke servere":"Hvilke servere?",
+ "Takk Odd for innsatsen":"Så hjelpsomt av deg, Odd.",
+ "Lag skrapelyder til linja brytes":"Krrrsj … dårlig dekning … krrrsj … tunnel …",
+ "Sjekk DNS":"Har du sjekket DNS?",
+ "Sjekk sertifikatet":"Har du sjekket sertifikatet?",
+ "Finn musa":"Jeg leter etter musa.",
+ "Riv den ned og varsle alle 22":"Riv den ned, så varsler jeg alle 22.",
+ "Skann den selv":"(Du skanner koden. Bare for å sjekke.)",
+ "Stek ekte vafler til alle":"Da steker vi ekte vafler til alle!",
+ "Takk henne, og gå gjennom adgangsloggen":"Takk, Ragna. Jeg går gjennom adgangsloggen.",
+ "Takk henne og gå videre":"Takk, Ragna!",
+ "Spør hvem som har nøkkel":"Hvem har egentlig nøkkel dit?",
+ "Søk på din egen stilling":"Da vil jeg gjerne søke på den.",
+ "Rett skrivefeilene i advarselen":"Det er to skrivefeil her. Jeg har rettet dem.",
+ "Be pent om en ny sjanse":"Kan jeg få en ny sjanse? Vær så snill?",
+ "Vis ham hva dere har unngått så langt":"Se her. Dette er alt som IKKE har skjedd.",
+ "Unnskyld deg masse":"Unnskyld. Unnskyld. Veldig unnskyld.",
+ "Spør hva han er misfornøyd med":"Hva er du egentlig misfornøyd med?",
+ "Klapp hunden og pust":"(Du klapper hunden og puster.)",
+ "Be om råd":"Har du noen gode råd?",
+ "Diskuter tilgangsstyring":"Hvilke tilganger har du egentlig?",
+ "Ta imot fruktkurven":"Å, takk. Er den til meg?",
+ "Be om en faktisk fridag":"Kan jeg få en fridag? En hel?",
+ "Varsle kundene og steng hullet":"Vi varsler kundene og tetter hullet med en gang.",
+ "Kjøp den tilbake":"Da kjøper vi den tilbake.",
+ "Vent og se":"Vi venter og ser.",
+ "Rydd opp nå, sammen med Stian":"Kom, så rydder vi opp sammen.",
+ "Be noen andre ta det":"Kan ikke noen andre ta det?",
+ "Kall det en kampanje":"Det der? Det er en kampanje.",
+ "Sitt på bøtta":"(Du setter deg på bøtta.)",
+ "Be om forskudd":"Kan jeg få litt forskudd?",
+ "Selg Prebens skrivebord":"Da selger jeg Prebens skrivebord."
+};
+
 let SMÅPRAT=[['bjarne','Er nettet nede?'],['bjarne','Hvor er «any key»?'],['bjarne','Den sa jeg hadde vunnet.'],['synne','Vi må poste dette!'],['synne','Kan vi gjøre logoen større?'],['kim','JA! Selvsagt er vi sertifisert!'],['kim','Alt er mulig. Signer her.'],['lill','Husk fruktkurven!'],['lill','Dette ble en fin prosess.'],['stian','Det er DNS.'],['stian','Det er alltid DNS.'],['stian','Hvem legger passord i kildekoden?!'],['odd','Bare gå inn, du.'],['solveig','Hvem tok osten?'],['ragna','Noen har skrevet passordet på do.'],['ragna','Lås skjermen, folkens.'],['preben','Vi må ligge i forkant av forkant.'],['preben','Hvor er skrivebordet mitt? Åh.'],['gunn','Hva koster det å la være?'],['hund','Voff.'],['hund','Voff?']];
 
 let PRAT={
@@ -188,7 +262,7 @@ async function finale(){
   await si('stian','Det skjer. Filene får nye navn mens jeg ser på. Alle heter «.dings».',{sjokk:1});
   if(S.tiltak.logg){await si('stian','Men vi så det i loggen for elleve minutter siden! Et menneske leste den! Det virket!',{glad:1});X(1,{sik:6})}else{await si('stian','Loggen viser at de har vært inne siden mandag. Ingen leste loggen.');X(0,{sik:-6})}
   let v=await velg('stian','Hva gjør vi først?',['Send e-post til alle om at e-posten er nede','Isoler de smittede maskinene og samle kriseteamet','Dra ut hovedsikringen i bygget']);
-  if(v===1){await si('deg','Isoler, ikke slett. Vi trenger sporene. Og kaffe.');X(1,{sik:7})}else if(v===2){await si('stian','Stille. Mørkt. Trygt. Heisen sto med Torfinn i. Men det virket jo, liksom.');X(.5,{sik:2,led:-5})}else{await si('stian','E-posten kom tilbake. Fra angriperen. Han rettet kommaene.');X(0,{sik:-6})}
+  if(v===1){await si('stian','Isolert! Sporene er sikret, og kaffen står på.');X(1,{sik:7})}else if(v===2){await si('stian','Stille. Mørkt. Trygt. Heisen sto med Torfinn i. Men det virket jo, liksom.');X(.5,{sik:2,led:-5})}else{await si('stian','E-posten kom tilbake. Fra angriperen. Han rettet kommaene.');X(0,{sik:-6})}
   if(S.tiltak.ovelse)await si('solveig','Kriseteamet er samlet! Jeg er innsatsleder! Vi har øvd på dette, og det er kake!',{glad:1}),X(1,{nerv:8,sik:4});
   else await si('lill','Jeg har sendt møteinnkalling til kriseteamet. Første ledige tid er tirsdag.'),X(0,{nerv:-8});
   v=await velg('preben','De vil ha 40 bitcoin. Kan vi ikke bare betale? Jeg har firmakortet her. Det er gull.',['Nei. Vi betaler ikke kriminelle','Betal, det går fortest','Be angriperen om faktura med 30 dagers forfall']);
@@ -267,13 +341,13 @@ async function avbrudd(){const L=HENDELSER.map((h,i)=>i).filter(i=>!S.brukt.incl
   if(!L.length)return;const i=L[Math.random()*L.length|0];travel=true;$('act').hidden=true;nær=null;spiller.vei=null;S.hend++;S.brukt.push(i);
   try{Lyd.fx('pop');await scene(HENDELSER[i]);lagre();await sjekk()}catch(e){console.error(e)}finally{travel=false;hud()}}
 const VARSEL=[
- ['led',20,['preben',[['preben','Dette er en skriftlig advarsel. Jeg skrev den selv. Derfor er den på en serviett.',{sint:1}],['deg','(Det står: «ADVARSEL. Slutt med det der. Hilsen Sjef.»)'],['preben','Stillingen din er forresten lyst ut. Vi søker en som deg, bare billigere.',{sint:1}]],[['Søk på din egen stilling','Sterk søknad! Du er blant de to beste. Den andre er en hengelås.',{led:11,nerv:-5},{glad:1}],['Rett skrivefeilene i advarselen','Se DER, ja! Nøyaktighet! Det er sånt vi savner hos deg!',{led:8,nerv:-2},{glad:1}],['Be pent om en ny sjanse','Du får til fredag. Eller til jeg glemmer det.',{led:6,nerv:-7}]]]],
+ ['led',20,['preben',[['preben','Dette er en skriftlig advarsel. Jeg skrev den selv. Derfor er den på en serviett.',{sint:1}],['deg','(Det står: «ADVASEL. Slutt med det der. Hilsen Sejf.»)'],['preben','Stillingen din er forresten lyst ut. Vi søker en som deg, bare billigere.',{sint:1}]],[['Søk på din egen stilling','Sterk søknad! Du er blant de to beste. Den andre er en hengelås.',{led:11,nerv:-5},{glad:1}],['Rett skrivefeilene i advarselen','Se DER, ja! Nøyaktighet! Det er sånt vi savner hos deg!',{led:8,nerv:-2},{glad:1}],['Be pent om en ny sjanse','Du får til fredag. Eller til jeg glemmer det.',{led:6,nerv:-7}]]]],
  ['led',40,['preben',[['preben','Har du et øyeblikk? Gunn-Tove sier jeg skal være streng. Så nå er jeg streng.',{sint:1}],['preben','Vi er litt … skuffet? Er det ordet? Skuffet.',{sint:1}]],[['Vis ham hva dere har unngått så langt','Så det at ingenting skjer, er noe du GJØR? Det må du jo si!',{led:9,nerv:-4},{sjokk:1}],['Unnskyld deg masse','Flott. Jeg elsker unnskyldninger. Men det står fortsatt i mappa di.',{led:4,nerv:-7}],['Spør hva han er misfornøyd med','Helheten. Helheten er ikke helt … hel.',{led:-3,nerv:2},{sint:1}]]]],
  ['nerv',18,['hund',[['hund','Du. Vi må snakke sammen.'],['deg','(Hunden snakker. Hunden bruker ordet «vi».)',{sjokk:1}],['hund','Når sov du sist? Og hvorfor svarer du en hund?']],[['Klapp hunden og pust','Sånn, ja. Inn med nesa. Ut med logringen.',{nerv:15}],['Be om råd','Færre møter. Flere pinner.',{nerv:11,led:-2}],['Diskuter tilgangsstyring','Jeg har lesetilgang til alt. Det er nesa.',{nerv:7,sik:4}]]]],
  ['nerv',38,['lill',[['lill','Hei, du. HR-systemet sier at øyet ditt rykker.']],[['Ta imot fruktkurven','Så fint! Bananen er merket «konfidensiell».',{nerv:10},{glad:1}],['«Det går bra»','Da skriver jeg «det går bra» og setter to streker under.',{led:4,nerv:-4},{glad:1}],['Be om en faktisk fridag','En HEL? Du kan få fra 12 til 12.15.',{nerv:8,led:-5},{sjokk:1}]]]],
  ['sik',12,['stian',[['stian','Kundelista vår ligger til salgs på nettet. For 40 kroner. Med rabattkode.',{sjokk:1}]],[['Varsle kundene og steng hullet','Hullet er tettet. Kundene er sure, men de er våre sure kunder.',{sik:13,led:-5,nerv:-9}],['Kjøp den tilbake','Vi fikk den! De solgte to eksemplarer til mens vi betalte.',{sik:3,bud:-8,nerv:-3}],['Vent og se','Vi ventet. Vi så. Det var ikke fint.',{sik:-6,led:-3}]]]],
  ['sik',26,['stian',[['stian','Alle skjermene i salg viser en hodeskalle med slips. Kim-Andre har allerede booket møte med den.']],[['Rydd opp nå, sammen med Stian','Borte! Kim-Andre er lei seg. De hadde god tone.',{sik:9,nerv:-9}],['Be noen andre ta det','Hvem andre? Det er bare MEG!',{sik:-3,led:-3},{sjokk:1}],['Kall det en kampanje','Åh! Den fikk 900 likerklikk! Hvem laget den?',{led:5,sik:-5},{glad:1},'synne']]]],
- ['bud',0,['gunn',[['gunn','Du har brukt opp alt. Så jeg har solgt stolen din.']],[['Sitt på bøtta','Se der. Bøtta har bedre korsrygg enn stolen.',{nerv:-6,bud:6}],['Be om forskudd','Forskudd på hva? Suksess?',{bud:8,led:-6}],['Selg skrivebordet til Preben','Det var modig. Han har ikke merket det ennå.',{bud:14,led:-8}]]]]
+ ['bud',0,['gunn',[['gunn','Du har brukt opp alt. Så jeg har solgt stolen din.']],[['Sitt på bøtta','Se der. Bøtta har bedre korsrygg enn stolen.',{nerv:-6,bud:6}],['Be om forskudd','Forskudd på hva? Suksess?',{bud:8,led:-6}],['Selg Prebens skrivebord','Det var modig. Han har ikke merket det ennå.',{bud:14,led:-8}]]]]
 ];
 async function sjekk(){if(!igang||S.dag===4&&S.gjort.includes('krise'))return;
   if(S.nerv<=0){if(S.flagg.kaffetap){S.flagg.kaffetap=0;await si('deg','(Du vibrerer. Bøtta vibrerer. Alt vibrerer.)',{sjokk:1});return tap('CISO vibrerte ut av bygget',`Etter kopp nummer ${S.kaffe} ble du sist sett på vei gjennom veggen i resepsjonen. Kaffemaskinen er satt i karantene. Kopper brukt: alle.`)}

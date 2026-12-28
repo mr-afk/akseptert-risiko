@@ -58,6 +58,14 @@ PRAT={
  ragna:[['Et råd? Test backupen før jul. Ingen svarer på telefonen i romjula.'],['Angrepene kommer når alle har dratt. Skaff noen som faktisk sitter der og ser på.'],['Vær ærlig mot Nordpolen. De vet jo uansett om du har vært snill.'],['Pepperkakeøvelsen er billigst. Folk kommer for kakene og går med en plan.'],['Geir var en fin fyr. Fikk aldri julekurven sin. Det glemmer man ikke.']]
 };
 
+Object.assign(REPLIKK,{
+ "Forby all KI, også neste jul":"Nei! All KI er forbudt. Også neste jul.",
+ "Spør hvor dere selv havnet på lista":"Hvor havnet vi selv på lista?",
+ "Send julekort til alle om at e-posten er nede":"Send julekort til alle om at e-posten er nede.",
+ "Send den i kveld, med kort fra alle":"Vi sender den i kveld, med kort fra alle sammen.",
+ "Be om en kvittering for nøklene først":"Du skal få den. Men først trenger jeg kvittering for nøklene.",
+ "«Gjett»":"Gjett, da!"
+});
 Object.assign(TX,{
  fil:'Julekalender_luke_1-24.exe',uleste:'6 124',
  pros:[['explorer.exe','4 %'],['excel.exe (julebudsjett)','11 %'],['n1sse.exe','31 %',1],['nisse.exe (skjermsparer)','2 %'],['kabal.exe (julekabal)','9 %'],['ikke_virus_julehilsen.exe','22 %',1],['møter.exe (julekos)','97 %',2],['gratis_snø.exe','18 %',1]],
@@ -132,7 +140,7 @@ async function julefinale(){
   await si('stian','Det skjer. Alle filene heter plutselig «.ribbe». Og juletreet i lobbyen blinker i morse.',{sjokk:1});
   if(S.tiltak.logg){await si('stian','Men romjulsvakta så det i loggen for elleve minutter siden! Med kjeks i munnen!',{glad:1});X(1,{sik:6})}else{await si('stian','Loggen viser at de har vært inne siden første advent. Ingen leste loggen.');X(0,{sik:-6})}
   let v=await velg('stian','Hva gjør vi først?',['Send julekort til alle om at e-posten er nede','Isoler de smittede maskinene og samle kriseteamet','Dra ut hovedsikringen i bygget']);
-  if(v===1){await si('deg','Isoler, ikke slett. Vi trenger sporene. Og gløgg.');X(1,{sik:7})}else if(v===2){await si('stian','Stille. Mørkt. Hellig, nesten. Heisen sto med Torfinn i.');X(.5,{sik:2,led:-5})}else{await si('stian','Julekortet kom fram i januar.');X(0,{sik:-6})}
+  if(v===1){await si('stian','Isolert! Sporene er sikret, og gløggen står på.');X(1,{sik:7})}else if(v===2){await si('stian','Stille. Mørkt. Hellig, nesten. Heisen sto med Torfinn i.');X(.5,{sik:2,led:-5})}else{await si('stian','Julekortet kom fram i januar.');X(0,{sik:-6})}
   if(S.tiltak.ovelse)await si('solveig','Kriseteamet er samlet! Vi har øvd! Jeg er innsatsleder, og pepperkakene har roller skrevet i melis!',{glad:1}),X(1,{nerv:8,sik:4});
   else await si('lill','Alle i kriseteamet har autosvar på. «Tilbake 4. januar. God jul!»'),X(0,{nerv:-8});
   v=await velg('preben','Jeg er på flyplassen. De vil ha 40 pepperkoin. Kan vi ikke bare betale? Det er jo jul.',['Nei. Vi betaler ikke kriminelle, heller ikke i jula','Betal, det går fortest','Be angriperen om faktura med 30 dagers forfall']);

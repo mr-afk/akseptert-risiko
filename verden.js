@@ -253,12 +253,12 @@ const blip=(id,ch,loft)=>{if(id==='hund'){if(Math.random()<.3)Lyd.fx('voff')}els
 function babl(id,s){const v=s.toLowerCase().match(/[aeiouyæøå]/g)||[];let i=0;const n=Math.min(16,v.length),ur=setInterval(()=>{if(i>=n)return clearInterval(ur);blip(id,v[i++],0)},92)}
 function si(id,s,u={},valg,auto){return new Promise(res=>{let sist=0;Lyd.demp(true);
   const d=$('dlg'),x=$('dx'),v=$('dv');d.hidden=false;v.innerHTML='';$('dm').hidden=true;$('dn').textContent=id==='hund'?'Brannmur, kontorhund':FOLK[id].navn;snakker={id,u,skriver:true};x.textContent='';$('act').hidden=true;nær=null;d.scrollTop=0;
-  let i=0;const ferdig=()=>{clearInterval(ur);x.textContent=s;snakker.skriver=false;if(valg){v.innerHTML=valg.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')}else $('dm').hidden=false;klar=Date.now();if(auto)autoUr=setTimeout(()=>slutt(),650)};let autoUr;let klar=0;
+  let i=0;const ferdig=()=>{clearInterval(ur);x.textContent=s;snakker.skriver=false;if(valg){v.innerHTML=valg.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')}else $('dm').hidden=false;klar=Date.now();if(auto)autoUr=setTimeout(()=>slutt(),650+s.length*13)};let autoUr;let klar=0;
   const ur=setInterval(()=>{i+=2;x.textContent=s.slice(0,i);const v=s.slice(i-2,i).toLowerCase().match(/[aeiouyæøå]/);if(v&&performance.now()-sist>88){sist=performance.now();blip(id,v[0],(/\?\s*$/.test(s)&&i>s.length-12?4:0)+(u.sjokk?3:u.sint?-2:0))}if(i>=s.length)ferdig()},32);
   d.onclick=e=>{if(!klar){ferdig();return}if(Date.now()-klar<120)return;if(valg){const b=e.target.closest('[data-i]');if(!b)return;slutt(+b.dataset.i)}else slutt()};
   const slutt=r=>{clearTimeout(autoUr);clearInterval(ur);Lyd.demp(false);if(!auto)Lyd.fx('klikk');d.onclick=null;d.hidden=true;v.innerHTML='';snakker=null;res(r)};
 })}
-const velg=async(id,s,valg,u)=>{const i=await si(id,s,u,valg);if(id!=='deg')await si('deg',valg[i].replace(/[«»]/g,''),{},null,true);return i};
+const velg=async(id,s,valg,u)=>{const i=await si(id,s,u,valg),r=REPLIKK[valg[i]];if(r||id!=='deg')await si('deg',r||valg[i].replace(/^«|»$/g,'').replace(/([^.!?…)])$/,'$1.'),{},null,true);return i};
 
 async function bruk(t){if(travel||misjon)return;travel=true;$('act').hidden=true;nær=null;spiller.vei=null;const n=NPC[t.id];
   const dx=t.x-spiller.x,dy=t.y-spiller.y;spiller.retn=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);
