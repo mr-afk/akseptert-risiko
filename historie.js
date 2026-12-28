@@ -1,9 +1,18 @@
 // Fem dager, folk som snakker, og slutten
+
+// ┌──────────────────────────────────────────────────────────────┐
+// │ TODO (Geir, 12.03.2014): Flytt passordet til et hvelv før    │
+// │ noen oppdager det. Gjør det i morgen.                        │
+// │ TODO (Stian, 2019): Gjør det i morgen.                       │
+// │ TODO (Stian, 2023): Seriøst. I morgen.                       │
+// └──────────────────────────────────────────────────────────────┘
+const TERMINALPASSORD='DingsBums2014';
+
 const åpne=()=>igang?DAGER[S.dag].oppdrag.filter(o=>!S.gjort.includes(o.id)&&(!o.etter||S.gjort.includes(o.etter))):[];
 const ferdigDag=()=>DAGER[S.dag].oppdrag.every(o=>S.gjort.includes(o.id));
-const verb=id=>({pc:'Bruk PC-en',ut:'Kjør hjem',kaffe:'Ta en kaffe',xp:'Se på XP-maskinen',printer:'Sjekk skriveren',server:'Se på serverne',bord:'Undersøk møtebordet',golf:'Putt en ball',bøtte:'Se i bøtta',geir:'Rør serveren til Geir',jord:'Se på traktoren'})[id];
+const verb=id=>({pc:'Bruk PC-en',ut:'Kjør hjem',kaffe:'Ta en kaffe',xp:'Se på XP-maskinen',printer:'Sjekk skriveren',server:'Se på serverne',bord:'Undersøk møtebordet',golf:'Putt en ball',bøtte:'Se i bøtta',geir:'Rør serveren til Geir',jord:'Se på traktoren',terminal:'Bruk terminalen',plakat:'Les plakaten'})[id];
 
-let SMÅPRAT=[['bjarne','Er nettet nede?'],['bjarne','Hvor er «any key»?'],['bjarne','Den sa jeg hadde vunnet.'],['synne','Vi må poste dette!'],['synne','Kan vi gjøre logoen større?'],['kim','JA! Selvsagt er vi sertifisert!'],['kim','Alt er mulig. Signer her.'],['lill','Husk fruktkurven!'],['lill','Dette ble en fin prosess.'],['stian','Det er DNS.'],['stian','Det er alltid DNS.'],['odd','Bare gå inn, du.'],['solveig','Hvem tok osten?'],['ragna','Noen har skrevet passordet på do.'],['ragna','Lås skjermen, folkens.'],['preben','Vi må ligge i forkant av forkant.'],['preben','Hvor er skrivebordet mitt? Åh.'],['gunn','Hva koster det å la være?'],['hund','Voff.'],['hund','Voff?']];
+let SMÅPRAT=[['bjarne','Er nettet nede?'],['bjarne','Hvor er «any key»?'],['bjarne','Den sa jeg hadde vunnet.'],['synne','Vi må poste dette!'],['synne','Kan vi gjøre logoen større?'],['kim','JA! Selvsagt er vi sertifisert!'],['kim','Alt er mulig. Signer her.'],['lill','Husk fruktkurven!'],['lill','Dette ble en fin prosess.'],['stian','Det er DNS.'],['stian','Det er alltid DNS.'],['stian','Hvem legger passord i kildekoden?!'],['odd','Bare gå inn, du.'],['solveig','Hvem tok osten?'],['ragna','Noen har skrevet passordet på do.'],['ragna','Lås skjermen, folkens.'],['preben','Vi må ligge i forkant av forkant.'],['preben','Hvor er skrivebordet mitt? Åh.'],['gunn','Hva koster det å la være?'],['hund','Voff.'],['hund','Voff?']];
 
 let PRAT={
  preben:[['Jeg har full tillit til deg. Hva var det du het igjen?'],['Jeg leste at hackere bruker hette. Kan vi forby hetter?'],['Skal vi ta en runde golf og kalle det en ledelsens gjennomgang?'],['Velkommen til jordet! Vi måtte ut av komfortsonen. Og kontoret.'],['Revisor kommer. Bare smil og si «kontinuerlig forbedring».']],
@@ -29,6 +38,8 @@ async function prat(t){
   if(id==='server')return si('stian','Vifta der er ekte. De andre lydene vet jeg ikke hva er.');
   if(id==='bord'){if(!S.flagg.bord){S.flagg.bord=1;await si('deg','Under bordet er det tapet fast en lapp: «Wifi for gjester OG lønnssystem: velkommen1». Den tar jeg.');fx({sik:3,poeng:25});return}return si('deg','Et møtebord. Det har hørt ting ingen bord bør høre.')}
   if(id==='golf'){Lyd.fx('golf');const inn=Math.random()<.45;await si('deg',inn?'Rett i hullet! For første gang i dag gikk noe etter planen.':'Bom. Ballen trillet under pulten, til de andre strategidokumentene.');if(inn&&S.flagg.golf!==d){S.flagg.golf=d;fx({nerv:4,poeng:10})}return}
+  if(id==='terminal')return terminal();
+  if(id==='plakat'){await si('deg','(På plakaten står det: «PASSORD HØRER IKKE HJEMME I KILDEKODEN».)');return si('deg','(Under har noen skrevet med kulepenn: «Enig! Flytter det i morgen. Hilsen Geir, 2014».)')}
   if(id==='bøtte')return si('deg','Bøtta var her først. Den har lengre ansiennitet og bedre budsjett.');
   if(id==='geir'){if(S.lapper.length===LAPPER.length&&!S.flagg.geirvenn)return geirserver();const v=await velg('stian','Ikke. Rør. Den.',['Ok, ok','Rør den bitte litt']);if(v){rystelse=1;Lyd.fx('alarm');await si('stian','Lyset gikk i Tønsberg. Alt lys. I hele Tønsberg.',{sjokk:1});if(!S.flagg.tonsberg){S.flagg.tonsberg=1;fx({nerv:-5,poeng:50})}}return}
   if(id==='jord')return si('deg',tx('traktor','Traktoren har programvare fra i år. Den er vårt mest oppdaterte system.'));
@@ -147,6 +158,29 @@ async function titteløyeblikket(s){
   await si('preben','Det er vår Chief Information Security Officer, '+navn()+'! Med fullt og helt ansvar, slik det står i ISO 27001, punkt 5.3!');
   await si('stian','Han … han sa det riktig. Alt sammen.',{sjokk:1});
   await si('deg','(Fem dager. Han har kunnet det hele tiden.)')}
+
+/* Terminalen i serverrommet: påskeegg for dem som leser kildekode */
+async function terminal(){
+  if(S.flagg.kildekode){const v=await velg('deg','(Terminalen er åpen. Markøren blinker forventningsfullt.)',['Kjør disko.exe','La den være']);if(v===0){disko=25;Lyd.fx('bra')}return}
+  const kode=location.hostname.endsWith('.github.io')?`https://github.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}`:'';
+  const riktig=await new Promise(res=>{let n=0;
+    const w=vindu(`<div class="term"><p>DINGSVERK TERMINAL v1.0 (1998)</p><p>Bruker: root</p><label for="tp">Passord:</label><input id="tp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"><p id="ts" role="status">Tips: Det finnes ingen tips.</p></div><button class="stor" id="tl">Logg inn</button><button class="stor lys" id="ta">Gå herfra</button>`);
+    const i=q(w,'#tp'),prøv=()=>{const p=i.value.trim().toLowerCase();if(!p)return;
+      if(p===TERMINALPASSORD.toLowerCase())return res(true);
+      n++;i.value='';Lyd.fx('feil');
+      const kjent=LAPPER.some(l=>l[2].toLowerCase().includes(p)&&p.length>4);
+      q(w,'#ts').textContent=kjent?'Feil. Det passordet hører til et annet system. Vanligvis er det omvendt.':n===1?'Feil passord. Forsøk 1 av uendelig. Ingen har satt noen grense.':n===2?'Feil passord. Plakaten på IT-avdelingen vet noe.':'Feil passord. Hint: Geir la det i kildekoden til dette spillet. Alle kan lese den.';
+      if(n>=3&&kode&&!q(w,'#tk')){const a=document.createElement('a');a.id='tk';a.href=kode;a.target='_blank';a.rel='noopener';a.textContent='Åpne kildekoden';q(w,'.term').append(a)}};
+    i.onkeydown=e=>{if(e.key==='Enter')prøv()};q(w,'#tl').onclick=prøv;q(w,'#ta').onclick=()=>res(false)});
+  lukk();if(!riktig)return;
+  S.flagg.kildekode=1;S.poeng+=250;Lyd.fx('bra');toast('Du fant passordet i kildekoden! +250 poeng','pluss');
+  await si('deg','(Du er inne. Med et passord som har ligget åpent på internett. Det føles for lett.)');
+  await si('stian','Hvordan kom du inn der? … Du leste KILDEKODEN? Den er jo … åh nei.',{sjokk:1});
+  const v=await velg('stian','Hva gjør vi nå?',['Bytt passordet, legg det i et hvelv og sjekk loggen','Slett linja i koden, så er det borte','Kjør filen som heter disko.exe']);
+  if(v===0){await si('stian','Bytte det OGSÅ? Ikke bare flytte det? Du er jo skikkelig flink.',{glad:1});fx({sik:12,led:3,nerv:-3,poeng:100})}
+  else if(v===1){await si('stian','Slettet! Det ligger bare igjen i historikken. Og i alle kopiene. Og hos Geir.',{glad:1});fx({sik:-6,nerv:3})}
+  else{disko=25;await si('stian','Så DET var det kabelen i taket var til!',{glad:1});fx({nerv:15,led:-2})}
+}
 
 /* Fredag 15.57 */
 async function finale(){
@@ -271,7 +305,7 @@ async function slutt(){
   const lp=S.lapper.length,sum=Math.round(S.poeng+S.sik*6+S.led*4+S.nerv*3+Math.min(100,S.bud)*2);
   const R=(TX.slutt||[[2850,'Sjefssikkerhetslegende','CISO reddet Dingsverk. Sjefen tar æren','Dingsverk ble angrepet kl. 15.57 på en fredag og var tilbake på beina før kaffen ble kald. «Vi gjorde ingenting», sier konsernsjefen stolt, og har for én gangs skyld rett.'],[2200,'CISO med rak rygg','Hacket av nevø, reddet av rutiner','Det gikk faktisk ganske bra. Ledelsen er usikker på hva som skjedde, men har bestilt kake.'],[1500,'Akseptert restrisiko','Dingsverk halter videre','Halve bedriften er oppe. Den andre halvparten var egentlig aldri nede. Den var bare Bjarne.'],[0,'Offentlig syndebukk','Kaffemaskinen tok alt','Ledelsen har satt ned et utvalg som skal finne ut hva en CISO er. Du er invitert til å lede det.']]).find(r=>sum>=r[0]).slice();if(TX.sparket){R[2]='CISO reddet det som kunne reddes. Fikk sparken';R[3]='Ledelsen mener CISO-en «skapte dårlig stemning ved å ha rett». Stillingen er lyst ut. Søknadsfristen var i går.'}if(S.flagg.geirvenn)R[1]+=' og Geirs arvtaker';
   let T=topp();T.push({p:sum,t:R[1],n:navn()});T.sort((a,b)=>b.p-a.p);T=T.slice(0,5);try{localStorage.setItem(TOPP,JSON.stringify(T));localStorage.removeItem(KEY)}catch(e){}
-  const w=vindu(`<div class="hode">Dingsposten</div><h2>${R[2]}</h2><canvas></canvas><p class="liten" style="margin:4px 0 0">Fra venstre: Stian, Ragna, CISO ${esc(navn())}, konsernsjefen og Bjarne (blunket).</p><p style="margin-top:12px">${R[3]}</p><ul><li><span>Avvik i revisjonen</span><b>${S.flagg.avvik??0} av 7</b></li><li><span>Tiltak på plass</span><b>${Object.keys(S.tiltak).length} av ${TILTAK.length}</b></li><li><span>Rosa svar til kunden</span><b>${S.flagg.logn??0}</b></li><li><span>Passordlapper funnet</span><b>${lp} av ${LAPPER.length}</b></li><li><span>Klapp på hunden</span><b>${S.klapp}</b></li></ul><div class="sum">${sum} poeng</div><p style="text-align:center"><b>${R[1]}</b>${T[0].p===sum?'<br>Ny toppscore':''}</p><button class="stor" id="ig">Ta en uke til</button><button class="stor lys" id="ko">Utfordre en kollega</button>`,'ark avis');
+  const w=vindu(`<div class="hode">Dingsposten</div><h2>${R[2]}</h2><canvas></canvas><p class="liten" style="margin:4px 0 0">Fra venstre: Stian, Ragna, CISO ${esc(navn())}, konsernsjefen og Bjarne (blunket).</p><p style="margin-top:12px">${R[3]}</p><ul><li><span>Avvik i revisjonen</span><b>${S.flagg.avvik??0} av 7</b></li><li><span>Tiltak på plass</span><b>${Object.keys(S.tiltak).length} av ${TILTAK.length}</b></li><li><span>Rosa svar til kunden</span><b>${S.flagg.logn??0}</b></li><li><span>Passordlapper funnet</span><b>${lp} av ${LAPPER.length}</b></li>${S.flagg.kildekode?'<li><span>Fant passordet i kildekoden</span><b>Ja (det gjorde alle)</b></li>':''}<li><span>Klapp på hunden</span><b>${S.klapp}</b></li></ul><div class="sum">${sum} poeng</div><p style="text-align:center"><b>${R[1]}</b>${T[0].p===sum?'<br>Ny toppscore':''}</p><button class="stor" id="ig">Ta en uke til</button><button class="stor lys" id="ko">Utfordre en kollega</button>`,'ark avis');
   avisbilde(q(w,'canvas'));Lyd.fx('bra');
   q(w,'#ko').onclick=async e=>{try{await navigator.clipboard.writeText(`Jeg fikk ${sum} poeng som CISO i Dingsverk AS og endte som «${R[1]}» med ${S.flagg.avvik??0} avvik. ${Object.keys(S.tiltak).length} av 7 tiltak på plass, resten er akseptert risiko. Klarer du en uke uten å bli hacket av ${tx('tak','en kaffemaskin')}?`);e.target.textContent='Kopiert. Lim inn sammen med lenken'}catch(_){e.target.textContent='Fikk ikke kopiert'}};
   await klikk(w,'#ig');lukk();igang=false;tittel();

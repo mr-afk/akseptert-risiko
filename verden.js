@@ -31,7 +31,7 @@ const MOBLER=[
  M('sjefspult',3,4,3,1),M('plante',1,2),M('plante',8,2),M('sofa',1,8,2,1,{f:'#3d2a4a'}),
  M('bord',12,4,6,3),M('flipp',18,8),M('plante',10,9),...[12,14,16].map(x=>M('krakk',x+.4,7.1,1,.8,{los:1})),
  M('pult',21,5,2,1,{frem:1,f:'#9a8a70'}),M('hylle',23,5,2,1),M('mopp',24,8),
- ...[26,27,28,30,31,32].map(x=>M('rack',x,3,1,1,{lapp:x===31})),...[26,27,31,32].map(x=>M('rack',x,7,1,1)),
+ ...[26,27,28,30,31,32].map(x=>M('rack',x,3,1,1,{lapp:x===31})),...[26,27,31,32].map(x=>M('rack',x,7,1,1)),M('terminal',26,9),
  M('pult',34,4,2,1),M('pult',38,4,2,1),M('pcer',34,8,2,1),M('sekk',39,8,2,1),
  M('printer',12,11),M('vann',25,11),M('plante',1,11),M('plante',40,11),M('plante',34,11),
  M('disk',2,19,4,1,{skilt:'VELKOMMEN',g:'#0f5c60'}),M('sofa',7,16,2,1),M('plante',9,18),M('sluse',1,22,2,1),M('sluse',7,22,3,1),
@@ -92,6 +92,7 @@ function tegnKart(){
   const skilt=(s,x,y)=>{const w=s.length*.145+.3;rr(c,x,y,w,.34,.03,'#1d1a22');tekst(c,s,x+w/2,y+.18,.21,'#fff')};
   skilt('Direktør',2.2,10.42);skilt('Styrerom',12.2,10.42);skilt('CISO (bøttekott)',19.1,10.42);skilt('Server',27.4,10.42);skilt('IT',36.2,10.42);
   rr(c,38.6,1.08,1.5,.66,.02,'#e98b3a');tekst(c,'HAR DU PRØVD',39.35,1.28,.15,'#fff');tekst(c,'AV OG PÅ?',39.35,1.54,.18,'#fff');
+  rr(c,34.06,1.05,1.86,.72,.02,'#e4382d');rr(c,34.12,1.11,1.74,.6,.01,'#fff');tekst(c,'IKKE PASSORD',34.99,1.28,.21,'#e4382d');tekst(c,'I KILDEKODEN',34.99,1.54,.21,'#1d1a22');
   rr(c,12,14.4,1.9,.46,.02,'#fff');tekst(c,'0 dager siden klikk',12.95,14.64,.17,'#e4382d');rr(c,21,14.4,2.2,.46,.02,'#ffe04a');tekst(c,'Sikkerhet er alles sak*',22.1,14.64,.17);
   rr(c,6.6,14.38,2.5,.46,.02,'#0f5c60');tekst(c,'DINGSVERK AS',7.85,14.62,.26,'#fff');
   rr(c,1.5,14.36,1.5,.54,.03,'#c9973a');rr(c,1.57,14.42,1.36,.42,.02,'#fffdf4');tekst(c,'CISO',2.25,14.64,.3,'#8a6414');
@@ -110,7 +111,7 @@ let LAPPER=[[2.4,9.5,'preben / preben'],[19.5,2.5,'Sommer2026!'],[24.5,7.4,'Ikke
 const TING=[
  {id:'pc',navn:'PC-en din',x:22,y:6.2,r:1.5},{id:'ut',navn:'Bilen din',x:2,y:31.3,r:1.7},{id:'kaffe',navn:'Kaffemaskinen',x:33.5,y:16.2,r:1.4},
  {id:'xp',navn:'XP-maskinen',x:40,y:17.2,r:1.4},{id:'printer',navn:'Skriveren',x:12.5,y:12.2,r:1.2},{id:'server',navn:'Serverskapene',x:29.5,y:5,r:1.7},{id:'bord',navn:'Møtebordet',x:15,y:7.4,r:1.5},
- {id:'golf',navn:'Golfhullet',x:6.6,y:7,r:1},{id:'bøtte',navn:'Bøtta',x:24.2,y:9,r:.9},{id:'geir',navn:'Serveren til Geir',x:31.5,y:4.3,r:1.1},{id:'jord',navn:'Traktoren',x:25.5,y:31.4,r:1.3}
+ {id:'golf',navn:'Golfhullet',x:6.6,y:7,r:1},{id:'bøtte',navn:'Bøtta',x:24.2,y:9,r:.9},{id:'geir',navn:'Serveren til Geir',x:31.5,y:4.3,r:1.1},{id:'terminal',navn:'Terminalen',x:26.5,y:9.4,r:1.5},{id:'plakat',navn:'Plakaten',x:35.6,y:2.1,r:1.3},{id:'jord',navn:'Traktoren',x:25.5,y:31.4,r:1.3}
 ];
 const finn=id=>NPC[id]||TING.find(t=>t.id===id);
 
@@ -144,7 +145,7 @@ const taster={},stikke={på:false,x0:0,y0:0,dx:0,dy:0};let peker=null;
 addEventListener('keydown',e=>{taster[e.key.toLowerCase()]=1;if(!igang)return;
   if([' ','enter','e'].includes(e.key.toLowerCase())){ if(!$('dlg').hidden&&!$('dv').children.length){e.preventDefault();$('dlg').click()} else if(!$('act').hidden&&$('ov').hidden&&$('dlg').hidden){e.preventDefault();$('act').click()} }
   if(/^[1-4]$/.test(e.key)&&!$('dlg').hidden)$('dv').children[e.key-1]?.click();
-  if(e.key.startsWith('Arrow'))e.preventDefault()});
+  if(e.key.startsWith('Arrow')&&e.target.tagName!=='INPUT')e.preventDefault()});
 addEventListener('keyup',e=>delete taster[e.key.toLowerCase()]);addEventListener('blur',()=>{for(const k in taster)delete taster[k]});
 const cv=$('c'),cx=cv.getContext('2d');let T=44,kam={x:4.5,y:20},bred=0,høy=0,dpr=1;
 cv.addEventListener('pointerdown',e=>{if(peker!=null)return;peker=e.pointerId;try{cv.setPointerCapture(peker)}catch(_){ }Object.assign(stikke,{på:false,x0:e.clientX,y0:e.clientY,dx:0,dy:0})});
@@ -157,12 +158,12 @@ const slipp=e=>{if(e.pointerId!==peker)return;peker=null;const trykk=!stikke.på
   }};
 cv.addEventListener('pointerup',slipp);cv.addEventListener('pointercancel',slipp);
 const stress=()=>!igang?0:S.nerv>=62?0:S.nerv>=42?1:S.nerv>=20?2:3;
-let koffein=0,hTid=14;
+let disko=0,koffein=0,hTid=14;
 const kanGå=()=>igang&&(!travel||fri);
 
 let nær=null,klokke=0,rystelse=0;
 function oppdater(dt){
-  klokke+=dt;if(koffein>0)koffein-=dt;
+  klokke+=dt;if(koffein>0)koffein-=dt;if(disko>0){disko-=dt;Lyd.fart=1.3;if(disko<=0)hud()}
   if(igang&&!travel&&!misjon&&!spiller.skript&&S.hend<3&&åpne().length&&(hTid-=dt)<0){hTid=16+Math.random()*12;avbrudd()}
   if(spiller.skript) spiller.skript(spiller,dt);
   else if(kanGå()){
@@ -219,6 +220,7 @@ function tegn(){
   c.setTransform(dpr,0,0,dpr,0,0);
   // piler i skjermkanten
   for(const[px,py]of peke){const sx=(px-kam.x)*T+w/2,sy=(py-kam.y)*T+h/2,m=34,topp=150;if(sx>10&&sx<w-10&&sy>60&&sy<h-10)continue;const a=Math.atan2(sy-h/2,sx-w/2),X=Math.max(m,Math.min(w-m,sx)),Y=Math.max(topp,Math.min(h-m-60,sy));c.save();c.translate(X,Y);c.rotate(a);sirk(c,0,0,20,'#e4382d');c.beginPath();c.moveTo(12,0);c.lineTo(-5,-9);c.lineTo(-5,9);c.fillStyle='#fff';c.fill();c.restore()}
+  if(disko>0){c.fillStyle='#1a083866';c.fillRect(0,0,w,h);c.globalCompositeOperation='screen';for(let i=0;i<9;i++){const X=w*(.5+.55*Math.sin(klokke*.9+i*2.1)),Y=h*(.5+.5*Math.cos(klokke*.7+i*1.7));sirk(c,X,Y,46+i%3*14,`hsla(${(i*80+klokke*40)%360},90%,60%,.42)`)}c.globalCompositeOperation='source-over'}
   if(krise){c.fillStyle=`rgba(228,30,20,${.13+.12*Math.sin(klokke*5)})`;c.fillRect(0,0,w,h)}
   if(stikke.på&&kanGå()){sirk(c,stikke.x0,stikke.y0,46,'#fff3');const m=Math.min(46,stikke.d||0);sirk(c,stikke.x0+stikke.dx*46,stikke.y0+stikke.dy*46,22,'#fffb')}
 }
@@ -260,7 +262,7 @@ const velg=async(id,s,valg,u)=>{const i=await si(id,s,u,valg);if(id!=='deg')awai
 
 async function bruk(t){if(travel||misjon)return;travel=true;$('act').hidden=true;nær=null;spiller.vei=null;const n=NPC[t.id];
   const dx=t.x-spiller.x,dy=t.y-spiller.y;spiller.retn=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);
-  try{const o=åpne().find(o=>o.hvem===t.id);if(o){await o.kjør();if(!S.gjort.includes(o.id)&&!o.avbrutt)S.gjort.push(o.id);o.avbrutt=false;hud();lagre()}else await prat(t);await sjekk()}
+  try{const o=åpne().find(o=>o.hvem===t.id);if(o){await o.kjør();if(!S.gjort.includes(o.id)&&!o.avbrutt)S.gjort.push(o.id);o.avbrutt=false;hud();lagre()}else{await prat(t);if(igang)lagre()}await sjekk()}
   catch(e){console.error(e)}finally{travel=false;fri=false;hud()}}
 
 let forrige=0;
