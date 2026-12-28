@@ -62,6 +62,7 @@ function person(c,L,o={}){
   }
   c.restore();
   if(!side){arm(-1);arm(1)} else arm(1);
+  if(o.bærer&&!bak){rr(c,-21,-37,42,19,3,'#2b3040');S();rr(c,-17,-33,34,4,2,'#4b5266');for(let i=0;i<4;i++)sirk(c,-13+i*6,-24,1.8,i%2?'#ff5a3a':'#4fe39a');sirk(c,-20,-20,5.5,hud);S();sirk(c,20,-20,5.5,hud);S()}
   if(o.kopp){c.save();c.translate(17,-24);rr(c,-1,-12,14,14,3,'#fff');S();sirk(c,15,-5,4);S();c.restore()}
   // hode
   if(!side&&L.har!=='hijab'){sirk(c,-22,-64,4.5,hud);S();sirk(c,22,-64,4.5,hud);S()}

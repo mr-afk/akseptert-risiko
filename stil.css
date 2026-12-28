@@ -87,6 +87,8 @@ body:has(#dlg:not([hidden])) #lapp{visibility:hidden}
 .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
 .kv button{min-height:46px;border:2px solid var(--ink);background:var(--gul);border-radius:6px;font-weight:700;font-size:15px;padding:4px}
 .kj{margin-bottom:12px}.kj button{min-height:50px;border:2px solid var(--ink);border-radius:6px;background:#fff;font-weight:700;font-size:18px}.kj .pa{background:var(--ink);color:#fff}
+#klipp{position:fixed;inset:0;z-index:26;background:#0d0c10;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;font:400 clamp(26px,8vw,52px)/1.15 "Dela Gothic One",Impact,sans-serif;text-wrap:balance;animation:klippinn .18s}
+@keyframes klippinn{0%{opacity:0}}
 /* terminal */
 .term{background:#0b2414;color:#5dff8f;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:6px;padding:16px;border:10px solid #cfc6ad}
 .term input{width:100%;font:inherit;color:inherit;background:#06170c;border:1px solid #5dff8f;border-radius:3px;padding:10px;margin:4px 0 12px;user-select:text;-webkit-user-select:text;touch-action:auto}

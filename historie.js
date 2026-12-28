@@ -51,7 +51,7 @@ const REPLIKK={
  "Syng":"(Du synger. Alle versene.)",
  "Gjem deg i serverrommet":"Jeg må bare … se på en server. Lenge.",
  "Send Stian":"Ta med Stian. Han elsker å synge.",
- "Løp etter!":"(Du løper.)",
+ "Be Odd løpe etter":"Løp etter ham, Odd! LØP!",
  "Spør hvilke servere":"Hvilke servere?",
  "Takk Odd for innsatsen":"Så hjelpsomt av deg, Odd.",
  "Lag skrapelyder til linja brytes":"Krrrsj … dårlig dekning … krrrsj … tunnel …",
@@ -85,6 +85,22 @@ const REPLIKK={
  "Be om forskudd":"Kan jeg få litt forskudd?",
  "Selg Prebens skrivebord":"Da selger jeg Prebens skrivebord."
 };
+
+// Når noe tar tid, klipper vi. Når noen skal gå eller løpe, gjør de det
+const KLIPP={
+ 'Hjelp ham, det tar bare ti minutter':'Førti minutter senere','Syng':'Elleve vers senere','Gjem deg i serverrommet':'Tre vers senere','Send Stian':'To timer senere',
+ 'Send en tom fil og et hjerte':'Et hjerte senere','Sjekk DNS':'En feilsøking senere','Sjekk sertifikatet':'En feilsøking senere','Finn musa':'En ost senere',
+ 'Riv den ned og varsle alle 22':'22 telefoner senere','Stek ekte vafler til alle':'Førti vafler senere','Takk henne, og gå gjennom adgangsloggen':'9 000 logglinjer senere',
+ 'Søk på din egen stilling':'En jobbsøknad senere','Varsle kundene og steng hullet':'Mange ubehagelige telefoner senere','Kjøp den tilbake':'Førti kroner senere','Vent og se':'Litt senere',
+ 'Rydd opp nå, sammen med Stian':'Ni hodeskaller senere','Selg Prebens skrivebord':'En annonse senere'
+};
+const HANDLING={'Be Odd løpe etter':()=>tur('odd',4.5,27.5,8.5,{bærer:1}),'Send ham til Stian':()=>tur('bjarne',37.5,12.5,5.5)};
+function klipp(s){return new Promise(r=>{const d=$('klipp');d.textContent=s;d.hidden=false;Lyd.fx('stempel');const ut=()=>{clearTimeout(t);d.onclick=null;d.hidden=true;r()},t=setTimeout(ut,1700);setTimeout(()=>d.onclick=ut,250)})}
+async function tur(id,x,y,fart,u){ // ut av syne og tilbake igjen
+  const n=NPC[id];if(!n)return;const a=n.x,b=n.y,p=vei(a,b,(c,d)=>c===Math.floor(x)&&d===Math.floor(y))||[];let l=11,px=a,py=b;
+  for(const[c,d]of p){const e=Math.hypot(c-px,d-py);if(e>=l){px+=(c-px)*l/e;py+=(d-py)*l/e;l=0;break}l-=e;px=c;py=d}
+  if(p.length)await gå(n,px,py,fart);await vent(900);n.uttrykk=u||null;await gå(n,a,b,fart);
+  const dx=spiller.x-n.x,dy=spiller.y-n.y;n.retn=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}
 
 let SMÅPRAT=[['bjarne','Er nettet nede?'],['bjarne','Hvor er «any key»?'],['bjarne','Den sa jeg hadde vunnet.'],['synne','Vi må poste dette!'],['synne','Kan vi gjøre logoen større?'],['kim','JA! Selvsagt er vi sertifisert!'],['kim','Alt er mulig. Signer her.'],['lill','Husk fruktkurven!'],['lill','Dette ble en fin prosess.'],['stian','Det er DNS.'],['stian','Det er alltid DNS.'],['stian','Hvem legger passord i kildekoden?!'],['odd','Bare gå inn, du.'],['solveig','Hvem tok osten?'],['ragna','Noen har skrevet passordet på do.'],['ragna','Lås skjermen, folkens.'],['preben','Vi må ligge i forkant av forkant.'],['preben','Hvor er skrivebordet mitt? Åh.'],['gunn','Hva koster det å la være?'],['hund','Voff.'],['hund','Voff?']];
 
@@ -322,16 +338,16 @@ async function oppsøk(id,x){ // noen kommer gående bort til deg
   const p=vei(n.x,n.y,(x,y)=>{const d=Math.hypot(x+.5-spiller.x,y+.5-spiller.y);return d>=1&&d<=1.75&&ser(x+.5,y+.5,spiller.x,spiller.y)});if(p&&p.length){n.vei=p;let l=0,a=n.x,b=n.y;for(const[u,v]of p){l+=Math.hypot(u-a,v-b);a=u;b=v}if(l>8)følg(n,l-8,1);
     await new Promise(r=>{n.skript=(m,dt)=>{if(følg(m,dt,n.hund?6:5)){m.skript=null;m.vei=null;r()}}})}
   const dx=spiller.x-n.x,dy=spiller.y-n.y,s=Math.abs(dx)>Math.abs(dy);n.retn=s?(dx<0?1:2):(dy<0?3:0);spiller.retn=s?(dx<0?2:1):(dy<0?0:3);
-  return()=>{if(NPC[id]===n&&!n.skript)gå(n,hj[0],hj[1],3.4)}}
+  return()=>{if(NPC[id]===n&&!n.skript)gå(n,hj[0],hj[1],3.4).then(()=>{if(n.uttrykk?.bærer)n.uttrykk=null})}}
 // [hvem, åpning, uttrykk, [valg, svar, følger, uttrykk, hvem svarer]…]
 async function scene(h){const hjem=await oppsøk(h[0]);for(const r of h[1].slice(0,-1))await si(...r);const sp=h[1][h[1].length-1],v=await velg(sp[0],sp[1],h[2].map(x=>x[0]),sp[2]),x=h[2][v];await si(x[4]||h[0],x[1],x[3]||{});fx(x[2]);hjem()}
 const HENDELSER=[
- ['bjarne',[['bjarne','Jeg har låst meg ute. Jeg husker passordet, men ikke hvilken maskin det var til.']],[['Hjelp ham, det tar bare ti minutter','Det var skriveren! Hele tiden!',{nerv:-6,led:2},{glad:1}],['Lån ham ditt passord så lenge','Takk! Jeg skrev det på en lapp, så du slipper å huske det.',{sik:-9,nerv:2},{glad:1}],['Send ham til Stian','Stian sendte meg hit.',{led:-3,nerv:-2}]]],
+ ['bjarne',[['bjarne','Jeg har låst meg ute. Jeg husker passordet, men ikke hvilken maskin det var til.']],[['Hjelp ham, det tar bare ti minutter','Det var skriveren! Hele tiden!',{nerv:-6,led:2},{glad:1}],['Lån ham ditt passord så lenge','Takk! Jeg skrev det på en lapp, så du slipper å huske det.',{sik:-9,nerv:2},{glad:1}],['Send ham til Stian','Stian sendte meg hit igjen.',{led:-3,nerv:-2}]]],
  ['kim',[['kim','Kunden vil ha alle loggene våre på e-post innen fem minutter. Det er vel greit?',{glad:1}]],[['Nei. Vi avtaler hva de faktisk trenger','Nei? Jeg har aldri sagt det ordet til en kunde. Hvordan staves det?',{sik:3,led:-5,nerv:-5},{sjokk:1}],['Send alt','Nydelig! De fikk lønningene også. De var imponert.',{sik:-10,led:5},{glad:1}],['Send en tom fil og et hjerte','De elsket hjertet. De vil ha møte om hjertet.',{nerv:-3,led:1},{glad:1}]]],
  ['synne',[['synne','Jeg ga wifi-passordet til 12 000 følgere. Engasjementet er HELT sykt!',{glad:1}]],[['Bytt passord på alt, nå','Alt? Også det på kaffemaskinen? Du er så streng.',{sik:3,nerv:-9}],['Be henne slette innlegget','Slettet! 3 000 rakk å ta skjermbilde. De er superengasjerte.',{sik:-5,nerv:-3},{glad:1}],['Lik innlegget','Åh, takk! Du er nummer 4 812!',{sik:-10,led:3},{glad:1}]]],
  ['gunn',[['gunn','Jeg fant en linje i budsjettet som heter «sikkerhet». Kan den slettes?']],[['Forklar det én gang til','Så den er viktig hver gang? Ikke bare første gang? Notert.',{nerv:-8,led:2}],['Døp den om til «vekst»','Vekst? Hvorfor sa du ikke det? Men da må du vokse.',{bud:5,led:-4}],['La henne ta litt','Du er den eneste her som er rimelig. Og snart gratis.',{bud:-12,led:5}]]],
  ['lill',[['lill','Jeg har meldt deg på «Syng deg trygg». Det er nå. Alle venter på deg.',{glad:1}]],[['Syng','Så modig! Vi har det på film. Synne har det på nett.',{led:5,nerv:-9},{glad:1}],['Gjem deg i serverrommet','Vi sang utenfor døra i stedet. Tre vers.',{led:-6,nerv:3}],['Send Stian','Stian synger fortsatt. Noen bør kanskje hente ham.',{sik:-5,led:1}]]],
- ['odd',[['odd','En hyggelig kar skulle «hente serverne». Jeg hjalp ham ut til bilen. Tunge greier!']],[['Løp etter!','Du tok ham igjen i krysset! Han sa du løp pent.',{nerv:-11,sik:2}],['Spør hvilke servere','De med lys på.',{sik:-8,nerv:-5}],['Takk Odd for innsatsen','Bare hyggelig! Han kommer tilbake etter resten i morgen.',{sik:-11,led:3}]]],
+ ['odd',[['odd','En hyggelig kar skulle «hente serverne». Jeg hjalp ham ut til bilen. Tunge greier!']],[['Be Odd løpe etter','Puh! Tok ham igjen i krysset. Her er serveren. Han sa jeg løp pent.',{nerv:-8,sik:2},{glad:1,bærer:1}],['Spør hvilke servere','De med lys på.',{sik:-8,nerv:-5}],['Takk Odd for innsatsen','Bare hyggelig! Han kommer tilbake etter resten i morgen.',{sik:-11,led:3}]]],
  ['preben',[['preben','Fort! Forklar Zero Trust på tolv ord. Jeg har styret på høyttaler!',{sjokk:1}]],[['«Ingen slipper inn bare fordi de ser hyggelige ut»','Styret klappet! En av dem gråt. Han ser ikke hyggelig ut.',{led:6,nerv:-6},{glad:1}],['«Vi stoler ikke på deg, Preben»','De … de lo. Veldig lenge. Hvorfor lo de?',{led:-8,sik:4},{sint:1}],['Lag skrapelyder til linja brytes','Hallo? HALLO? Typisk. Akkurat da jeg nesten forsto det.',{led:-3,nerv:-3}]]],
  ['stian',[['stian','Alt er nede. Det er enten DNS, et utløpt sertifikat eller en mus. En ekte mus.']],[['Sjekk DNS','Det var DNS. Det er ALLTID DNS.',{nerv:-6,sik:3}],['Sjekk sertifikatet','Det gikk ut i 2019. Men det var DNS også.',{nerv:-8,sik:5}],['Finn musa','Hun heter Ping. Hun bor her nå. Alt er fortsatt nede.',{nerv:3,sik:-6,led:-3},{glad:1}]]],
  ['solveig',[['solveig','Noen har hengt en QR-kode over kaffemaskinen. «Gratis vaffel». 22 stykker har skannet den.']],[['Riv den ned og varsle alle 22','To av dem spurte om de fortsatt får vaffel.',{sik:4,nerv:-8}],['Skann den selv','Og? Fikk du vaffel? … Hvorfor ringer telefonen din?',{sik:-8,nerv:-3}],['Stek ekte vafler til alle','Se der, ja! Nå er folk glade. Hackerne også.',{led:6,bud:-5,sik:-4}]]],
