@@ -86,16 +86,40 @@ const REPLIKK={
  "Selg Prebens skrivebord":"Then I’m selling Preben’s desk."
 };
 
-// Når noe tar tid, klipper vi. Når noen skal gå eller løpe, gjør de det
-const KLIPP={
- 'Hjelp ham, det tar bare ti minutter':'Forty minutes later','Syng':'Eleven verses later','Gjem deg i serverrommet':'Three verses later','Send Stian':'Two hours later',
- 'Send en tom fil og et hjerte':'One heart later','Sjekk DNS':'Some troubleshooting later','Sjekk sertifikatet':'Some troubleshooting later','Finn musa':'One cheese later',
- 'Riv den ned og varsle alle 22':'22 phone calls later','Stek ekte vafler til alle':'Forty waffles later','Takk henne, og gå gjennom adgangsloggen':'9,000 log lines later',
- 'Søk på din egen stilling':'One job application later','Varsle kundene og steng hullet':'Many uncomfortable phone calls later','Kjøp den tilbake':'Forty kroner later','Vent og se':'A little later',
- 'Rydd opp nå, sammen med Stian':'Nine skulls later','Selg Prebens skrivebord':'One classified ad later'
+// Det folk faktisk gjør når du svarer. Uten oppføring her svarer de bare med en gang
+const HANDLING={
+ 'Be Odd løpe etter':()=>tur('odd',4.5,27.5,8.5,{bærer:'server'}),
+ 'Send ham til Stian':()=>tur('bjarne',37.5,12.5,5.5),
+ 'Hjelp ham, det tar bare ti minutter':()=>gjør('deg','laptop'),
+ 'Send alt':()=>gjør('kim','laptop','fil'),
+ 'Send en tom fil og et hjerte':()=>gjør('kim','laptop','hjerte'),
+ 'Bytt passord på alt, nå':()=>gjør('deg','laptop'),
+ 'Be henne slette innlegget':()=>gjør('synne','telefon'),
+ 'Lik innlegget':()=>gjør('deg','telefon','hjerte'),
+ 'Syng':()=>gjør('deg',null,'note'),
+ 'Sjekk DNS':()=>gjør('stian','laptop'),
+ 'Sjekk sertifikatet':()=>gjør('stian','laptop'),
+ 'Finn musa':()=>musa(),
+ 'Riv den ned og varsle alle 22':()=>gjør('deg','telefon','ring'),
+ 'Skann den selv':()=>gjør('deg','telefon','ring'),
+ 'Stek ekte vafler til alle':()=>gjør('solveig','vafler','damp'),
+ 'Takk henne, og gå gjennom adgangsloggen':()=>gjør('deg','laptop'),
+ 'Søk på din egen stilling':()=>gjør('deg','papir'),
+ 'Rett skrivefeilene i advarselen':()=>gjør('deg','papir'),
+ 'Ta imot fruktkurven':()=>{NPC.lill.uttrykk=null;spiller.prop='kurv'},
+ 'Varsle kundene og steng hullet':()=>gjør('deg','telefon','ring'),
+ 'Kjøp den tilbake':()=>gjør('deg','telefon'),
+ 'Vent og se':()=>gjør('stian',null,'prikk'),
+ 'Rydd opp nå, sammen med Stian':()=>gjør('stian','laptop'),
+ 'Selg Prebens skrivebord':()=>gjør('deg','telefon')
 };
-const HANDLING={'Be Odd løpe etter':()=>tur('odd',4.5,27.5,8.5,{bærer:1}),'Send ham til Stian':()=>tur('bjarne',37.5,12.5,5.5)};
-function klipp(s){return new Promise(r=>{const d=$('klipp');d.textContent=s;d.hidden=false;Lyd.fx('stempel');const ut=()=>{clearTimeout(t);d.onclick=null;d.hidden=true;r()},t=setTimeout(ut,1700);setTimeout(()=>d.onclick=ut,250)})}
+// Ta fram en ting, bruk den et øyeblikk, og la noe fly opp av den
+async function gjør(id,ting,fly){
+  const p=id==='deg'?spiller:NPC[id];if(!p)return;
+  const rt=p.retn;if(id==='deg'){spiller.prop=ting;spiller.taster=!!ting;if(rt===3)p.retn=0}else p.uttrykk={...p.uttrykk,bærer:ting||p.uttrykk?.bærer,taster:!!ting};
+  for(let i=0;i<7;i++){if(fly&&i%2===0)flyt.push({f:fly,x:p.x+(i-3)*.12,y:p.y-1.15,t:0});if(fly==='note')Lyd.stemme(FOLK.deg.ton,'aoiea'[i%5],[0,4,7,12,7,4,0][i],.8);else if(fly==='ring'){if(i%3===0)Lyd.fx('pop')}else if(ting)Lyd.fx('klikk');await vent(fly==='note'?210:150)}
+  if(id==='deg'){spiller.taster=false;p.retn=rt}else p.uttrykk={...p.uttrykk,taster:false}}
+async function musa(){Lyd.fx('plukk');mus={x:spiller.x-3.4,y:spiller.y+.55,t:0};await vent(1500)}
 async function tur(id,x,y,fart,u){ // ut av syne og tilbake igjen
   const n=NPC[id];if(!n)return;const a=n.x,b=n.y,p=vei(a,b,(c,d)=>c===Math.floor(x)&&d===Math.floor(y))||[];let l=11,px=a,py=b;
   for(const[c,d]of p){const e=Math.hypot(c-px,d-py);if(e>=l){px+=(c-px)*l/e;py+=(d-py)*l/e;l=0;break}l-=e;px=c;py=d}
@@ -333,37 +357,37 @@ function vask(l){
   return r}
 
 /* Når målerne synker, får det følger */
-async function oppsøk(id,x){ // noen kommer gående bort til deg
-  const n=NPC[id];if(!n)return()=>{};const hj=n.skript||n.hund?[n.hx,n.hy]:[n.x,n.y];n.skript=null;n.vei=null;n.boble=null;
+async function oppsøk(id,ting){ // noen kommer gående bort til deg
+  const n=NPC[id];if(!n)return()=>{};const hj=n.skript||n.hund?[n.hx,n.hy]:[n.x,n.y];n.skript=null;n.vei=null;n.boble=null;if(ting)n.uttrykk={bærer:ting};
   const p=vei(n.x,n.y,(x,y)=>{const d=Math.hypot(x+.5-spiller.x,y+.5-spiller.y);return d>=1&&d<=1.75&&ser(x+.5,y+.5,spiller.x,spiller.y)});if(p&&p.length){n.vei=p;let l=0,a=n.x,b=n.y;for(const[u,v]of p){l+=Math.hypot(u-a,v-b);a=u;b=v}if(l>8)følg(n,l-8,1);
     await new Promise(r=>{n.skript=(m,dt)=>{if(følg(m,dt,n.hund?6:5)){m.skript=null;m.vei=null;r()}}})}
   const dx=spiller.x-n.x,dy=spiller.y-n.y,s=Math.abs(dx)>Math.abs(dy);n.retn=s?(dx<0?1:2):(dy<0?3:0);spiller.retn=s?(dx<0?2:1):(dy<0?0:3);
   return()=>{if(NPC[id]===n&&!n.skript)gå(n,hj[0],hj[1],3.4).then(()=>{if(n.uttrykk?.bærer)n.uttrykk=null})}}
 // [hvem, åpning, uttrykk, [valg, svar, følger, uttrykk, hvem svarer]…]
-async function scene(h){const hjem=await oppsøk(h[0]);for(const r of h[1].slice(0,-1))await si(...r);const sp=h[1][h[1].length-1],v=await velg(sp[0],sp[1],h[2].map(x=>x[0]),sp[2]),x=h[2][v];await si(x[4]||h[0],x[1],x[3]||{});fx(x[2]);hjem()}
+async function scene(h){const hjem=await oppsøk(h[0],h[3]);for(const r of h[1].slice(0,-1))await si(...r);const sp=h[1][h[1].length-1],v=await velg(sp[0],sp[1],h[2].map(x=>x[0]),sp[2]),x=h[2][v];await si(x[4]||h[0],x[1],x[3]||{});fx(x[2]);spiller.prop=null;hjem()}
 const HENDELSER=[
- ['bjarne',[['bjarne','I’ve locked myself out. I remember the password, just not which machine it was for.']],[['Help him, it’ll only take ten minutes','It was the printer! All along!',{nerv:-6,led:2},{glad:1}],['Lend him your password for now','Thanks! I wrote it on a note, so you don’t have to remember it.',{sik:-9,nerv:2},{glad:1}],['Send him to Stian','Stian sent me back here.',{led:-3,nerv:-2}]]],
- ['kim',[['kim','The client wants all our logs by email within five minutes. That’s fine, right?',{glad:1}]],[['No. We’ll agree on what they actually need','No? I’ve never said that word to a client. How do you spell it?',{sik:3,led:-5,nerv:-5},{sjokk:1}],['Send everything','Lovely! They got the salaries too. They were impressed.',{sik:-10,led:5},{glad:1}],['Send an empty file and a heart','They loved the heart. They want a meeting about the heart.',{nerv:-3,led:1},{glad:1}]]],
- ['synne',[['synne','I gave the wifi password to 12,000 followers. The engagement is INSANE!',{glad:1}]],[['Change the password on everything, now','Everything? Even the coffee machine? You’re so strict.',{sik:3,nerv:-9}],['Ask her to delete the post','Deleted! 3,000 managed to take a screenshot. They’re super engaged.',{sik:-5,nerv:-3},{glad:1}],['Like the post','Aw, thanks! You’re number 4,812!',{sik:-10,led:3},{glad:1}]]],
- ['gunn',[['gunn','I found a line in the budget called “security”. Can it be deleted?']],[['Explain it one more time','So it’s important every time? Not just the first time? Noted.',{nerv:-8,led:2}],['Rename it “growth”','Growth? Why didn’t you say so? But then you’ll have to grow.',{bud:5,led:-4}],['Let her have a little','You’re the only reasonable person here. And soon free of charge.',{bud:-12,led:5}]]],
- ['lill',[['lill','I’ve signed you up for “Sing Yourself Secure”. It’s now. Everyone’s waiting.',{glad:1}]],[['Sing','So brave! We’ve got it on film. Synne’s got it online.',{led:5,nerv:-9},{glad:1}],['Hide in the server room','We sang outside the door instead. Three verses.',{led:-6,nerv:3}],['Send Stian instead','Stian is still singing. Someone should probably fetch him.',{sik:-5,led:1}]]],
- ['odd',[['odd','A lovely chap was here to “pick up the servers”. I helped him out to his car. Heavy stuff!']],[['Tell Odd to run after him','Phew! Caught him at the junction. Here’s the server. He said I run beautifully.',{nerv:-8,sik:2},{glad:1,bærer:1}],['Ask which servers','The ones with lights on.',{sik:-8,nerv:-5}],['Thank Odd for his efforts','My pleasure! He’s coming back for the rest tomorrow.',{sik:-11,led:3}]]],
- ['preben',[['preben','Quick! Explain Zero Trust in twelve words. I’ve got the board on speaker!',{sjokk:1}]],[['“Nobody gets in just because they look nice”','The board applauded! One of them cried. He doesn’t look nice.',{led:6,nerv:-6},{glad:1}],['“We don’t trust you, Preben”','They … they laughed. For a very long time. Why did they laugh?',{led:-8,sik:4},{sint:1}],['Make crackling noises until the line drops','Hello? HELLO? Typical. Just when I nearly understood it.',{led:-3,nerv:-3}]]],
- ['stian',[['stian','Everything’s down. It’s either DNS, an expired certificate or a mouse. An actual mouse.']],[['Check DNS','It was DNS. It’s ALWAYS DNS.',{nerv:-6,sik:3}],['Check the certificate','It expired in 2019. But it was DNS as well.',{nerv:-8,sik:5}],['Find the mouse','Her name is Ping. She lives here now. Everything’s still down.',{nerv:3,sik:-6,led:-3},{glad:1}]]],
- ['solveig',[['solveig','Someone’s put a QR code above the coffee machine. “Free waffle”. 22 people have scanned it.']],[['Take it down and warn all 22','Two of them asked if they still get a waffle.',{sik:4,nerv:-8}],['Scan it yourself','And? Did you get a waffle? … Why is your phone ringing?',{sik:-8,nerv:-3}],['Make real waffles for everyone','There we go! Now people are happy. The hackers too.',{led:6,bud:-5,sik:-4}]]],
+ ['bjarne',[['bjarne','I’ve locked myself out. I remember the password, just not which machine it was for.']],[['Help him, it’ll only take ten minutes','It was the printer! All along!',{nerv:-6,led:2},{glad:1}],['Lend him your password for now','Thanks! I wrote it on a note, so you don’t have to remember it.',{sik:-9,nerv:2},{glad:1}],['Send him to Stian','Stian sent me back here.',{led:-3,nerv:-2}]],'laptop'],
+ ['kim',[['kim','The client wants all our logs by email within five minutes. That’s fine, right?',{glad:1}]],[['No. We’ll agree on what they actually need','No? I’ve never said that word to a client. How do you spell it?',{sik:3,led:-5,nerv:-5},{sjokk:1}],['Send everything','Lovely! They got the salaries too. They were impressed.',{sik:-10,led:5},{glad:1}],['Send an empty file and a heart','They loved the heart. They want a meeting about the heart.',{nerv:-3,led:1},{glad:1}]],'laptop'],
+ ['synne',[['synne','I gave the wifi password to 12,000 followers. The engagement is INSANE!',{glad:1}]],[['Change the password on everything, now','Everything? Even the coffee machine? You’re so strict.',{sik:3,nerv:-9}],['Ask her to delete the post','Deleted! 3,000 managed to take a screenshot. They’re super engaged.',{sik:-5,nerv:-3},{glad:1}],['Like the post','Aw, thanks! You’re number 4,812!',{sik:-10,led:3},{glad:1}]],'telefon'],
+ ['gunn',[['gunn','I found a line in the budget called “security”. Can it be deleted?']],[['Explain it one more time','So it’s important every time? Not just the first time? Noted.',{nerv:-8,led:2}],['Rename it “growth”','Growth? Why didn’t you say so? But then you’ll have to grow.',{bud:5,led:-4}],['Let her have a little','You’re the only reasonable person here. And soon free of charge.',{bud:-12,led:5}]],'papir'],
+ ['lill',[['lill','I’ve signed you up for “Sing Yourself Secure”. It’s now. Everyone’s waiting.',{glad:1}]],[['Sing','So brave! We’ve got it on film. Synne’s got it online.',{led:5,nerv:-9},{glad:1}],['Hide in the server room','Then we’ll sing outside the door instead. All three verses.',{led:-6,nerv:3}],['Send Stian instead','Stian’s already singing. It turns out he knows all the verses.',{sik:-5,led:1}]],'papir'],
+ ['odd',[['odd','A lovely chap was here to “pick up the servers”. I helped him out to his car. Heavy stuff!']],[['Tell Odd to run after him','Phew! Caught him at the junction. Here’s the server. He said I run beautifully.',{nerv:-8,sik:2},{glad:1}],['Ask which servers','The ones with lights on.',{sik:-8,nerv:-5}],['Thank Odd for his efforts','My pleasure! He’s coming back for the rest tomorrow.',{sik:-11,led:3}]]],
+ ['preben',[['preben','Quick! Explain Zero Trust in twelve words. I’ve got the board on speaker!',{sjokk:1}]],[['“Nobody gets in just because they look nice”','The board applauded! One of them cried. He doesn’t look nice.',{led:6,nerv:-6},{glad:1}],['“We don’t trust you, Preben”','They … they laughed. For a very long time. Why did they laugh?',{led:-8,sik:4},{sint:1}],['Make crackling noises until the line drops','Hello? HELLO? Typical. Just when I nearly understood it.',{led:-3,nerv:-3}]],'telefon'],
+ ['stian',[['stian','Everything’s down. It’s either DNS, an expired certificate or a mouse. An actual mouse.']],[['Check DNS','It was DNS. It’s ALWAYS DNS.',{nerv:-6,sik:3}],['Check the certificate','It expired in 2019. But it was DNS as well.',{nerv:-8,sik:5}],['Find the mouse','Her name is Ping. She lives here now. Everything’s still down.',{nerv:3,sik:-6,led:-3},{glad:1}]],'laptop'],
+ ['solveig',[['solveig','Someone’s put a QR code above the coffee machine. “Free waffle”. 22 people have scanned it.']],[['Take it down and warn all 22','Two of them asked if they still get a waffle.',{sik:4,nerv:-8}],['Scan it yourself','And? Did you get a waffle? … Why is your phone ringing?',{sik:-8,nerv:-3}],['Make real waffles for everyone','There we go! Now people are happy. The hackers too.',{led:6,bud:-5,sik:-4}]],'telefon'],
  ['ragna',[['ragna','The archive door was open again last night. I locked it.']],[['Thank her, and go through the access log','Wise. It was Preben. He was looking for the remote control.',{sik:4,nerv:-6}],['Thank her and move on','You’re welcome. It’ll probably be open tomorrow too.',{sik:-4,nerv:1}],['Ask who has a key','Everyone. And the building next door. And someone called Roy.',{sik:-3,nerv:-6}]]]
 ];
 async function avbrudd(){const L=HENDELSER.map((h,i)=>i).filter(i=>!S.brukt.includes(i)&&NPC[HENDELSER[i][0]]&&!åpne().some(o=>o.hvem===HENDELSER[i][0])&&Math.hypot(NPC[HENDELSER[i][0]].x-spiller.x,NPC[HENDELSER[i][0]].y-spiller.y)>1);
   if(!L.length)return;const i=L[Math.random()*L.length|0];travel=true;$('act').hidden=true;nær=null;spiller.vei=null;S.hend++;S.brukt.push(i);
   try{Lyd.fx('pop');await scene(HENDELSER[i]);lagre();await sjekk()}catch(e){console.error(e)}finally{travel=false;hud()}}
 const VARSEL=[
- ['led',20,['preben',[['preben','This is a written warning. I wrote it myself. That’s why it’s on a napkin.',{sint:1}],['deg','(It says: “WANRING. Stop doing that. Regards, the Bsos.”)'],['preben','By the way, your job’s been advertised. We’re looking for someone like you, only cheaper.',{sint:1}]],[['Apply for your own job','Strong application! You’re in the final two. The other one is a padlock.',{led:11,nerv:-5},{glad:1}],['Correct the typos in the warning','There, SEE? Attention to detail! That’s what we’ve been missing in you!',{led:8,nerv:-2},{glad:1}],['Ask nicely for another chance','You have until Friday. Or until I forget about it.',{led:6,nerv:-7}]]]],
+ ['led',20,['preben',[['preben','This is a written warning. I wrote it myself. That’s why it’s on a napkin.',{sint:1}],['deg','(It says: “WANRING. Stop doing that. Regards, the Bsos.”)'],['preben','By the way, your job’s been advertised. We’re looking for someone like you, only cheaper.',{sint:1}]],[['Apply for your own job','Strong application! You’re in the final two. The other one is a padlock.',{led:11,nerv:-5},{glad:1}],['Correct the typos in the warning','There, SEE? Attention to detail! That’s what we’ve been missing in you!',{led:8,nerv:-2},{glad:1}],['Ask nicely for another chance','You have until Friday. Or until I forget about it.',{led:6,nerv:-7}]],'papir']],
  ['led',40,['preben',[['preben','Got a minute? Gunn-Tove says I have to be strict. So now I’m being strict.',{sint:1}],['preben','We’re a bit … disappointed? Is that the word? Disappointed.',{sint:1}]],[['Show him what you’ve prevented so far','So when nothing happens, that’s something you DO? You have to tell people!',{led:9,nerv:-4},{sjokk:1}],['Apologise profusely','Great. I love apologies. But it’s still in your file.',{led:4,nerv:-7}],['Ask what he’s unhappy with','The whole. The whole isn’t quite … whole.',{led:-3,nerv:2},{sint:1}]]]],
  ['nerv',18,['hund',[['hund','You. We need to talk.'],['deg','(The dog is talking. The dog used the word “we”.)',{sjokk:1}],['hund','When did you last sleep? And why are you answering a dog?']],[['Pat the dog and breathe','There you go. In through the nose. Out through the tail.',{nerv:15}],['Ask for advice','Fewer meetings. More sticks.',{nerv:11,led:-2}],['Discuss access control','I have read access to everything. It’s the nose.',{nerv:7,sik:4}]]]],
- ['nerv',38,['lill',[['lill','Hey, you. The HR system says your eye is twitching.']],[['Accept the fruit basket','Lovely! The banana is marked “confidential”.',{nerv:10},{glad:1}],['“I’m fine”','Then I’ll write “I’m fine” and underline it twice.',{led:4,nerv:-4},{glad:1}],['Ask for an actual day off','A WHOLE one? You can have 12 to 12.15.',{nerv:8,led:-5},{sjokk:1}]]]],
- ['sik',12,['stian',[['stian','Our customer list is for sale online. For 40 kroner. With a discount code.',{sjokk:1}]],[['Warn the customers and plug the hole','The hole is plugged. The customers are angry, but they’re our angry customers.',{sik:13,led:-5,nerv:-9}],['Buy it back','We got it! They sold two more copies while we were paying.',{sik:3,bud:-8,nerv:-3}],['Wait and see','We waited. We saw. It wasn’t pretty.',{sik:-6,led:-3}]]]],
- ['sik',26,['stian',[['stian','Every screen in sales is showing a skull wearing a tie. Kim-Andre has already booked a meeting with it.']],[['Clean it up now, together with Stian','Gone! Kim-Andre is upset. They had real chemistry.',{sik:9,nerv:-9}],['Ask someone else to do it','Who else? There’s only ME!',{sik:-3,led:-3},{sjokk:1}],['Call it a campaign','Ooh! It got 900 likes! Who made it?',{led:5,sik:-5},{glad:1},'synne']]]],
- ['bud',0,['gunn',[['gunn','You’ve spent everything. So I’ve sold your chair.']],[['Sit on the bucket','There you are. The bucket has better back support than the chair.',{nerv:-6,bud:6}],['Ask for an advance','An advance on what? Success?',{bud:8,led:-6}],['Sell Preben’s desk','That was bold. He hasn’t noticed yet.',{bud:14,led:-8}]]]]
+ ['nerv',38,['lill',[['lill','Hey, you. The HR system says your eye is twitching.']],[['Accept the fruit basket','Lovely! The banana is marked “confidential”.',{nerv:10},{glad:1}],['“I’m fine”','Then I’ll write “I’m fine” and underline it twice.',{led:4,nerv:-4},{glad:1}],['Ask for an actual day off','A WHOLE one? You can have 12 to 12.15.',{nerv:8,led:-5},{sjokk:1}]],'kurv']],
+ ['sik',12,['stian',[['stian','Our customer list is for sale online. For 40 kroner. With a discount code.',{sjokk:1}]],[['Warn the customers and plug the hole','The hole is plugged. The customers are angry, but they’re our angry customers.',{sik:13,led:-5,nerv:-9}],['Buy it back','We got it! They sold two more copies while we were paying.',{sik:3,bud:-8,nerv:-3}],['Wait and see','We waited. We saw. It wasn’t pretty.',{sik:-6,led:-3}]],'laptop']],
+ ['sik',26,['stian',[['stian','Every screen in sales is showing a skull wearing a tie. Kim-Andre has already booked a meeting with it.']],[['Clean it up now, together with Stian','Gone! Kim-Andre is upset. They had real chemistry.',{sik:9,nerv:-9}],['Ask someone else to do it','Who else? There’s only ME!',{sik:-3,led:-3},{sjokk:1}],['Call it a campaign','Ooh! It got 900 likes! Who made it?',{led:5,sik:-5},{glad:1},'synne']],'laptop']],
+ ['bud',0,['gunn',[['gunn','You’ve spent everything. So I’ve sold your chair.']],[['Sit on the bucket','There you are. The bucket has better back support than the chair.',{nerv:-6,bud:6}],['Ask for an advance','An advance on what? Success?',{bud:8,led:-6}],['Sell Preben’s desk','That was bold. He hasn’t noticed yet.',{bud:14,led:-8}]],'papir']]
 ];
 async function sjekk(){if(!igang||S.dag===4&&S.gjort.includes('krise'))return;
   if(S.nerv<=0){if(S.flagg.kaffetap){S.flagg.kaffetap=0;await si('deg','(You are vibrating. The bucket is vibrating. Everything is vibrating.)',{sjokk:1});return tap('CISO vibrates out of building',`After cup number ${S.kaffe} you were last seen passing through the reception wall. The coffee machine has been quarantined. Cups used: all of them.`)}
