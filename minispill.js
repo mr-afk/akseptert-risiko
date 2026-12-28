@@ -12,7 +12,7 @@ async function kvitter(t,p,s,o={}){
   p=Math.max(0,Math.min(1,p));const [n,f]=p>=.75?['SAMSVAR','#1d8a5b']:p>=.4?['OBSERVASJON','#c77700']:['AVVIK','#e4382d'];
   const w=vindu(`<h2>${t}</h2><span class="stempel" style="--k:${f}">${n}</span><p>${s}</p><p class="liten">${Math.round(p*100)} av 100 poeng</p><button class="stor">Videre</button>`);
   setTimeout(()=>Lyd.fx('stempel'),180);await klikk(w,'.stor');lukk();
-  fx({sik:(p-.4)*12,nerv:-13+p*6,bud:p>=.75?8:p>=.4?4:0,poeng:p*100,...o});return p;
+  fx({sik:(p-.65)*17,led:(p-.75)*16,nerv:-19+p*6,bud:p>=.75?8:p>=.4?4:0,poeng:p*100,...o,...(o.led!=null?{led:(p-.75)*16+o.led}:{})});return p;
 }
 
 /* Innboksen */

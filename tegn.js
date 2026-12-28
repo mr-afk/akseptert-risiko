@@ -25,13 +25,15 @@ const FOLK={
  konsulent:{navn:'«Kjell fra data»',hud:1,har:'slikk',hf:'#111',sk:'#222',bu:'#111',briller:1,ton:190},
  gamle:{navn:'Forrige CISO',hud:1,har:'lue',hf:'#a33',sk:'#6b7a4a',bu:'#4a4030',skjegg:'#8a6a4a',stort:1,poser:1,ton:170},
  jonas:{navn:'Jonas (14)',hud:4,har:'caps',hf:'#7b4fd0',sk:'#48b0e0',bu:'#4a5a78',ton:420},
+ geir:{navn:'Geir. DEN Geir.',hud:2,har:'caps',hf:'#1d8a5b',sk:'#f59b2f',bu:'#f3efe6',briller:1,smil:1,bart:'#b9b6bd',ton:155},
  journalist:{navn:'Journalist, Dingsposten',dame:1,hud:2,har:'lang',hf:'#4a2c1a',sk:'#e9e4d6',bu:'#5a4a3a',briller:1,ton:340}
 };
 
 // Én figur, 100 enheter høy, føttene i (0,0). retn: 0 ned, 1 venstre, 2 høyre, 3 opp
 function person(c,L,o={}){
+  const st=o.stress||0;if(st){o={...o};L={...L};if(st>=1)L.poser=1;if(st>=2){L.smil=0;if(!o.glad)o.uro=1}if(st>=3)o.sjokk=1}
   const {retn=0,gang=null,prat=0,blunk=0,skygge=1}=o, hud=HUD[L.hud], s=gang==null?0:Math.sin(gang), bak=retn===3, side=retn===1||retn===2;
-  c.save(); if(retn===1)c.scale(-1,1);
+  c.save(); if(st>=3)c.translate(Math.sin(Date.now()/23)*1.1,0); if(retn===1)c.scale(-1,1);
   if(skygge)sirk(c,0,0,24,'#0003',8);
   c.lineWidth=2.6;c.strokeStyle=INK;c.lineJoin='round';c.lineCap='round';
   const dm=L.dame, bw=dm?15:17, f=side?7:0, b=gang==null?0:Math.abs(s)*-2.5;
@@ -70,15 +72,16 @@ function person(c,L,o={}){
     const ex=8.5;
     if(L.skjegg){c.save();sirk(c,0,-66,21.5,null,20.5);c.clip();rr(c,-24,-60,48,L.stort?30:18,6,L.skjegg);c.restore();if(L.stort){rr(c,-15+f,-54,30,19,10,L.skjegg)}}
     c.fillStyle=INK;
-    for(const d of [-1,1]){ if(blunk||o.sover){c.beginPath();c.moveTo(f+d*ex-4,-67);c.lineTo(f+d*ex+4,-67);S()} else {sirk(c,f+d*ex,-67,o.sjokk?5.5:4.6,'#fff',o.sjokk?6.5:5.4);sirk(c,f+d*ex+(side?1.5:0),-66.4,2.5,INK)}
+    for(const d of [-1,1]){ if(blunk||o.sover){c.beginPath();c.moveTo(f+d*ex-4,-67);c.lineTo(f+d*ex+4,-67);S()} else {sirk(c,f+d*ex,-67,o.sjokk?5.5:4.6,'#fff',o.sjokk?6.5:5.4);sirk(c,f+d*ex+(side?1.5:0)+(st>=3?d*1.4:0),-66.4+(st>=3?d:0),st>=3?1.5:2.5,INK);if(st===2){c.fillStyle=hud;c.fillRect(f+d*ex-5.6,-73,11.2,4.6);c.beginPath();c.moveTo(f+d*ex-5,-68.6);c.lineTo(f+d*ex+5,-68.6);S()}}
       if(L.poser){c.strokeStyle='#8a5a6a';c.lineWidth=1.8;c.beginPath();c.arc(f+d*ex,-63,5,.5,2.6);S();c.strokeStyle=INK;c.lineWidth=2.6}
       const br=o.sjokk?-77:-74.5; if(dm&&!o.sover){c.lineWidth=2;for(const k of[0,1]){c.beginPath();c.moveTo(f+d*(ex+3.4),-70+k*2.6);c.lineTo(f+d*(ex+7.2),-73+k*3.4);S()}c.lineWidth=2}
-      c.beginPath();c.moveTo(f+d*(ex-5),br+(o.sint?3:0));c.lineTo(f+d*(ex+5),br+(o.sint?-2:0));S();c.lineWidth=2.6; }
+      c.beginPath();c.moveTo(f+d*(ex-5),br+(o.sint?3:o.uro?-3:0));c.lineTo(f+d*(ex+5),br+(o.sint?-2:o.uro?2:0));S();c.lineWidth=2.6; }
     if(dm&&L.perler)for(const d of side?[-1]:[-1,1]){sirk(c,d*22.5,-57,2.8,'#ffcf4a');c.lineWidth=1.4;S();c.lineWidth=2.6}
     if(L.briller){c.lineWidth=2.2;for(const d of[-1,1]){sirk(c,f+d*ex,-66.5,7.2);S()}c.beginPath();c.moveTo(f-1.5,-67);c.lineTo(f+1.5,-67);S();c.lineWidth=2.6}
     c.beginPath();c.arc(f+1,-60,2.6,-.3,2.2);S();
     if(L.bart)rr(c,f-8,-58,16,5,2.5,L.bart);
-    if(prat>.3||o.sjokk){sirk(c,f,-52,5,'#7a1f2b',1.5+prat*4)}
+    if(st>=2&&prat<=.3){c.beginPath();c.moveTo(f-7,-51);for(let i=0;i<4;i++)c.quadraticCurveTo(f-5.2+i*3.5,-51+(i%2?3:-3),f-3.5+i*3.5,-51);S()}
+    else if(prat>.3||o.sjokk){sirk(c,f,-52,5,'#7a1f2b',1.5+prat*4)}
     else if(L.smil||o.glad){c.beginPath();c.arc(f,-56,7,.3,2.84);c.closePath();c.fillStyle='#fff';c.fill();S()}
     else if(dm){c.beginPath();c.moveTo(f-5,-53);c.quadraticCurveTo(f-2,-55.4,f,-53.8);c.quadraticCurveTo(f+2,-55.4,f+5,-53);c.quadraticCurveTo(f,-48.6,f-5,-53);c.fillStyle=['#c4413f','#b83a3a','#9c2f34','#7d2430','#c4413f'][L.hud];c.fill()}
     else{c.beginPath();c.moveTo(f-5,-52);c.lineTo(f+5,-52);S()}
@@ -101,6 +104,8 @@ function person(c,L,o={}){
     }
     if(L.krone){c.beginPath();c.ellipse(0,-84,21,6,0,0,7);c.fillStyle='#2f8f5a';c.fill();S();for(const x of[-15,-5,5,15]){rr(c,x-2,-101,4,15,1,'#fff');sirk(c,x,-105,3,'#ffcf4a',4.5)}}
   }
+  if(st>=2&&!bak){const n=Date.now()/900;for(let i=0;i<st;i++){const p=(n+i*.37)%1,x=[-19,18,-12][i];c.beginPath();c.moveTo(x,-84+p*22);c.quadraticCurveTo(x+4,-77+p*22,x,-75.5+p*22);c.quadraticCurveTo(x-4,-77+p*22,x,-84+p*22);c.fillStyle='#8fd8ff';c.fill();c.lineWidth=1.3;S();c.lineWidth=2.6}}
+  if(st>=3&&!['hijab','skalle'].includes(L.har)&&!L.nisse){c.strokeStyle=L.hf;c.lineWidth=3;for(const[x,y]of[[-12,-103],[-3,-107],[7,-105],[15,-99]]){c.beginPath();c.moveTo(x*.7,-87);c.lineTo(x,y);S()}c.strokeStyle=INK;c.lineWidth=2.6}
   if(L.har==='lue'||L.nisse){const u=Math.sin(Date.now()/500+L.hud)*2;c.beginPath();c.moveTo(-23,-76);c.quadraticCurveTo(-18,-104,4,-106);c.quadraticCurveTo(24,-106,29+u,-84);c.quadraticCurveTo(22,-92,20,-76);c.closePath();c.fillStyle='#d42a24';c.fill();S();rr(c,-25,-82,49,10,5,'#fff');S();sirk(c,30+u,-81,6.5,'#fff');S()}
   c.restore();
 }
@@ -130,7 +135,7 @@ function skjerm(c,x,y,farge='#5fd0c5',bak){ // forside mot oss, eller ryggen
   if(!bak){rr(c,x-.31,y-.57,.62,.38,.03,farge);c.fillStyle='#fff6';c.fillRect(x-.26,y-.51,.3,.05);c.fillRect(x-.26,y-.41,.42,.05)} else {rr(c,x-.1,y-.45,.2,.14,.03,'#59546a')}
 }
 const MOB={
- pult(c,m,t){kasse(c,m.x,m.y,m.w,m.h,.55,m.f||'#d9a866',m.f?undefined:'#a87439');skjerm(c,m.x+m.w/2,m.y+.1,m.virus&&S.dag===0&&!S.gjort.includes('virus')?(Math.sin(t*9)>0?'#e4382d':'#1d1a22'):'#5fd0c5',!m.frem);
+ pult(c,m,t){kasse(c,m.x,m.y,m.w,m.h,.55,m.f||'#d9a866',m.f?undefined:'#a87439');skjerm(c,m.x+m.w/2,m.y+.1,(m.virus&&S.dag===0&&!S.gjort.includes('virus')||S.sik<=25&&(m.x*7+m.y)%3<2)?(Math.sin(t*9)>0?'#e4382d':'#1d1a22'):'#5fd0c5',!m.frem);
    rr(c,m.x+.16,m.y-.3,.36,.26,.02,'#fff');rr(c,m.x+.2,m.y-.35,.36,.26,.02,'#f3efe6');sirk(c,m.x+m.w-.3,m.y-.2,.1,['#e4382d','#27408f','#1d8a5b'][(m.x+m.y)%3|0],.08)},
  sjefspult(c,m){kasse(c,m.x,m.y,m.w,m.h,.62,'#6b3526','#47211a');rr(c,m.x+.2,m.y-.48,.75,.4,.03,'#27408f');rr(c,m.x+2.1,m.y-.55,.5,.38,.03,'#fff');tekst(c,'SJEF',m.x+2.35,m.y-.36,.17,'#6b3526');sirk(c,m.x+1.5,m.y-.42,.2,'#ffcf4a');rr(c,m.x+1.42,m.y-.26,.16,.12,.02,'#b98b1c')},
  bord(c,m){kasse(c,m.x,m.y,m.w,m.h,.5,'#8a5a3a','#5d3a24',.4);for(let i=0;i<4;i++){rr(c,m.x+.6+i*1.4,m.y-.25+(i%2)*1.4,.4,.5,.02,'#fff')}rr(c,m.x+2.6,m.y+.4,.8,.3,.1,'#1d1a22')},

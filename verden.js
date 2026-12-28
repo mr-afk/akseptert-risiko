@@ -1,6 +1,6 @@
 // Tilstand, kart, bevegelse og tegnesløyfe
 const $=i=>document.getElementById(i), KEY='akseptert-risiko-'+(JUL?'jul-':'')+'v1', TOPP='akseptert-risiko-'+(JUL?'jul-':'')+'topp';
-const NYSPILL=()=>({dag:0,sik:35,led:60,nerv:80,bud:30,poeng:0,tiltak:{},flagg:{},lapper:[],klapp:0,gjort:[],kaffe:0,klappet:-1});
+const NYSPILL=()=>({dag:0,sik:35,led:55,nerv:75,bud:30,poeng:0,tiltak:{},flagg:{},lapper:[],klapp:0,gjort:[],kaffe:0,klappet:-1,hend:0,brukt:[]});
 let S=NYSPILL(), krise=false, travel=false, fri=false, misjon=null, spiller={x:4.5,y:22.5,retn:3,gang:null}, igang=false;
 const lagre=()=>{S.pos=[spiller.x,spiller.y];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const hentLagret=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
@@ -104,7 +104,7 @@ const NPC={};
 function folk(id,x,y,o={}){NPC[id]={id,x,y,hx:x,hy:y,retn:0,gang:null,r:2.3,...o}}
 folk('preben',4.5,3.5);folk('gunn',14.9,3.6);folk('stian',35,3.6);folk('bjarne',13,16.5);folk('synne',21,16.5);folk('kim',24,16.5);folk('lill',16,19.5);
 folk('odd',3.6,18.5);folk('solveig',30,16.4);folk('ragna',20,12.6,{r:1.6,vandre:1});folk('hund',17.8,21.5,{r:1.5,vandre:1,hund:1});
-let LAPPER=[[2.4,9.5,'preben / preben'],[19.5,2.5,'Sommer2026!'],[24.5,7.4,'IkkeSkrivDetteNed1'],[29.5,4.6,'admin / admin'],[40.4,7.4,'Passord123 (nytt: Passord124)'],[8.4,15.5,'Alarmkode: 1234. Hemmelig!'],[25.4,24.4,'Samme som sist'],[27.5,24.5,'Kaffe4Ever'],[36.5,18.5,'Geir2009 (IKKE BYTT)'],[28.3,28.5,'Traktor1']];
+let LAPPER=[[2.4,9.5,'preben / preben'],[19.5,2.5,'Sommer2026!'],[24.5,7.4,'IkkeSkrivDetteNed1'],[29.5,4.6,'admin / admin'],[40.4,7.4,'Passord123 (nytt: Passord124)'],[9.45,15.7,'Alarmkode: 1234. Hemmelig!'],[25.4,24.4,'Samme som sist'],[27.5,24.5,'Kaffe4Ever'],[38.4,22.5,'Geir2009 (IKKE BYTT)'],[28.3,28.5,'Traktor1']];
 
 // Ting man kan bruke
 const TING=[
@@ -156,16 +156,19 @@ const slipp=e=>{if(e.pointerId!==peker)return;peker=null;const trykk=!stikke.på
     else{const gx=Math.floor(wx),gy=Math.floor(wy);spiller.mål=null;spiller.vei=stengt[gy]?.[gx]===false?vei(spiller.x,spiller.y,(x,y)=>x===gx&&y===gy):vei(spiller.x,spiller.y,(x,y)=>Math.hypot(x+.5-wx,y+.5-wy)<1.3)}
   }};
 cv.addEventListener('pointerup',slipp);cv.addEventListener('pointercancel',slipp);
+const stress=()=>!igang?0:S.nerv>=62?0:S.nerv>=42?1:S.nerv>=20?2:3;
+let koffein=0,hTid=14;
 const kanGå=()=>igang&&(!travel||fri);
 
 let nær=null,klokke=0,rystelse=0;
 function oppdater(dt){
-  klokke+=dt;
+  klokke+=dt;if(koffein>0)koffein-=dt;
+  if(igang&&!travel&&!misjon&&!spiller.skript&&S.hend<3&&åpne().length&&(hTid-=dt)<0){hTid=16+Math.random()*12;avbrudd()}
   if(spiller.skript) spiller.skript(spiller,dt);
   else if(kanGå()){
     let dx=stikke.dx+(taster.arrowright||taster.d?1:0)-(taster.arrowleft||taster.a?1:0),dy=stikke.dy+(taster.arrowdown||taster.s?1:0)-(taster.arrowup||taster.w?1:0);const l=Math.hypot(dx,dy);
-    if(l>.12){spiller.vei=null;spiller.mål=null;const m=Math.min(1,l),f=5*dt*m/l;flytt(spiller,dx*f,dy*f);spiller.retn=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);spiller.gang=(spiller.gang??0)+dt*14*m}
-    else if(spiller.vei){if(følg(spiller,dt,5)){spiller.vei=null;const m=spiller.mål;spiller.mål=null;if(m&&!misjon&&Math.hypot(m.x-spiller.x,m.y-spiller.y)<(m.r||1.4)+.4)bruk(m)}}
+    if(l>.12){spiller.vei=null;spiller.mål=null;const m=Math.min(1,l),f=(koffein>0?7.5:5)*dt*m/l;flytt(spiller,dx*f,dy*f);spiller.retn=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);spiller.gang=(spiller.gang??0)+dt*14*m}
+    else if(spiller.vei){if(følg(spiller,dt,koffein>0?7.5:5)){spiller.vei=null;const m=spiller.mål;spiller.mål=null;if(m&&!misjon&&Math.hypot(m.x-spiller.x,m.y-spiller.y)<(m.r||1.4)+.4)bruk(m)}}
     else spiller.gang=null;
   } else spiller.gang=null;
   for(const n of Object.values(NPC)){
@@ -177,7 +180,7 @@ function oppdater(dt){
   }
   // små utbrudd i landskapet
   if(!travel&&igang&&Math.random()<dt*.16){const l=SMÅPRAT,[id,s]=l[Math.random()*l.length|0],n=NPC[id];if(n&&!n.boble&&!n.borte)n.boble={s,t:3.4}}
-  for(let i=0;i<LAPPER.length;i++)if(igang&&!travel&&!S.lapper.includes(i)&&Math.hypot(LAPPER[i][0]-spiller.x,LAPPER[i][1]-spiller.y)<.75){S.lapper.push(i);S.poeng+=20;Lyd.fx('plukk');toast(`Passordlapp ${S.lapper.length} av ${LAPPER.length}: «${LAPPER[i][2]}»`);if(S.lapper.length===LAPPER.length){S.poeng+=200;toast('Alle passordlappene! +200 poeng','pluss')}}
+  for(let i=0;i<LAPPER.length;i++)if(igang&&!travel&&!S.lapper.includes(i)&&Math.hypot(LAPPER[i][0]-spiller.x,LAPPER[i][1]-spiller.y)<.75){S.lapper.push(i);S.poeng+=20;Lyd.fx('plukk');toast(`Passordlapp ${S.lapper.length} av ${LAPPER.length}: «${LAPPER[i][2]}»`);if(S.lapper.length===LAPPER.length){S.poeng+=200;toast('Alle passordlappene! Prøv serveren til Geir','pluss')}}
   misjon?.oppdater(dt);
   // nærmeste ting
   let ny=null;if(igang&&!travel&&!misjon){let bd=99;for(const t of[...Object.values(NPC),...TING]){if(t.borte)continue;const d=Math.hypot(t.x-spiller.x,t.y-spiller.y),q=åpne().some(o=>o.hvem===t.id);if(d<=(t.r||1.4)&&d-(q?3:0)<bd&&ser(spiller.x,spiller.y,t.x,t.y)){bd=d-(q?3:0);ny=t}}}
@@ -200,13 +203,14 @@ function tegn(){
   for(const m of MOBLER)if(inn(m.x+m.w/2,m.y+m.h/2))L.push([m.y+m.h-.02,()=>MOB[m.t](c,m,klokke)]);
   LAPPER.forEach(([x,y],i)=>{if(!S.lapper.includes(i)&&inn(x,y))L.push([y-.3,()=>{c.save();c.translate(x,y);c.rotate(.12*Math.sin(klokke*2+i));rr(c,-.17,-.17,.36,.36,.02,'#0003');rr(c,-.19,-.2,.36,.36,.02,'#ffe04a');c.fillStyle='#1d1a22';c.fillRect(-.12,-.1,.22,.035);c.fillRect(-.12,-.01,.16,.035);c.restore()}])});
   const fig=(p,L0)=>{c.save();c.translate(p.x,p.y+.1);c.scale(.0165,.0165);if(p.hund)hund(c,klokke,!!p.vei);else person(c,L0,{retn:p.retn,gang:p.gang,blunk:(klokke+p.x)%4<.12,...p.uttrykk});c.restore()};
-  for(const n of Object.values(NPC))if(!n.borte&&inn(n.x,n.y))L.push([n.y,()=>fig(n,FOLK[n.som||n.id])]);
-  L.push([spiller.y,()=>fig(spiller,FOLK.deg)]);
+  for(const n of Object.values(NPC))if(!n.borte&&inn(n.x,n.y))L.push([n.y,()=>fig(n.id==='preben'&&S.led<30?{...n,uttrykk:{sint:1,...n.uttrykk}}:n,FOLK[n.som||n.id])]);
+  L.push([spiller.y,()=>fig({...spiller,x:spiller.x+(koffein>0?Math.sin(klokke*60)*.05:0),uttrykk:{stress:stress()}},FOLK.deg)]);
   misjon?.lag?.(c,L);
   L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
   // oppdragsmarkører
   const mk=(x,y,f='#e4382d')=>{const b=Math.sin(klokke*4)*.08;c.save();c.translate(x,y+b);c.beginPath();c.moveTo(0,0);c.lineTo(-.26,-.36);c.quadraticCurveTo(-.4,-.95,0,-.98);c.quadraticCurveTo(.4,-.95,.26,-.36);c.closePath();c.fillStyle=f;c.fill();c.lineWidth=.06;c.strokeStyle='#fff';c.stroke();rr(c,-.055,-.82,.11,.32,.04,'#fff');sirk(c,0,-.38,.065,'#fff');c.restore()};
   const peke=[];if(igang&&!misjon&&!travel)for(const o of åpne()){const t=finn(o.hvem);if(t)peke.push([t.x,t.y-(NPC[t.id]?1.75:1.2)])}
+  if(igang&&!misjon&&!travel&&S.lapper.length===LAPPER.length&&!S.flagg.geirvenn)peke.push([31.5,2.4]);
   misjon?.mål?.().forEach(m=>peke.push(m));
   peke.forEach(p=>mk(...p));
   for(const n of Object.values(NPC))if(n.boble&&inn(n.x,n.y)&&!snakk){const b=n.boble.s,bw=Math.min(5,b.length*.135+.5);rr(c,n.x-bw/2,n.y-2.45,bw,.5,.14,'#fff');c.beginPath();c.moveTo(n.x-.12,n.y-1.97);c.lineTo(n.x+.12,n.y-1.97);c.lineTo(n.x,n.y-1.78);c.fill();tekst(c,b,n.x,n.y-2.19,.25,INK,'center',500)}
@@ -223,20 +227,25 @@ function tegn(){
 const MÅL=[['sik','Sikkerhet','#1d8a5b'],['led','Ledelse','#27408f'],['nerv','Nerver','#e4382d'],['bud','Budsjett','#e0a100']];
 function hud(){
   $('maal').innerHTML=MÅL.map(([k,n,f])=>`<div class="${k!=='bud'&&S[k]<20?'lav':''}">${n}<p><i style="--v:${Math.min(100,S[k])}%;--k:${f}"></i><b>${S[k]}${k==='bud'?'k':''}</b></p></div>`).join('');
+  $('puls').hidden=!(igang&&S.nerv<18);Lyd.fart=!igang||S.nerv>=38?1:S.nerv>=18?1.12:1.28;
   const o=DAGER[S.dag].oppdrag.filter(q=>!q.etter||S.gjort.includes(q.etter)),l=$('lapp'),åp=l.getAttribute('aria-expanded')==='true';
   const igjen=o.filter(q=>!S.gjort.includes(q.id)).length;
   l.innerHTML=`<strong>${DAGER[S.dag].navn}${åp?'':`: ${igjen} igjen`}</strong>`+(åp?o.map(q=>`<span class="${S.gjort.includes(q.id)?'ok':''}">${q.tekst}</span>`).join('')+(igjen?'':'<span>Kjør hjem (bilen står på parkeringen)</span>'):'');
 }
 $('lapp').onclick=()=>{const l=$('lapp');l.setAttribute('aria-expanded',l.getAttribute('aria-expanded')!=='true');hud()};
 function toast(s,k=''){const d=document.createElement('div');d.textContent=s;d.className=k;$('toasts').append(d);setTimeout(()=>d.remove(),2400)}
-function fx(o){for(const[k,n]of MÅL){const v=Math.round(o[k]||0);if(!v)continue;S[k]=Math.max(0,k==='bud'?S[k]+v:Math.min(100,S[k]+v));toast(`${n} ${v>0?'+':'−'}${Math.abs(v)}${k==='bud'?'k':''}`,v>0?'pluss':'minus')}if(o.poeng)S.poeng+=Math.round(o.poeng);hud()}
+const HUMØR=['Uthvilt. Mistenkelig uthvilt.','Litt sliten. Øyet rykker bare i møter.','Svetter i takt med skriveren.','Hører logger som ikke finnes.'];
+$('fjes').onclick=()=>toast(HUMØR[stress()],S.nerv<38?'minus':'');
+let føl={t:0};
+function fjes(){const c=$('fjes').firstElementChild.getContext('2d'),s=stress(),n=klokke;c.setTransform(1,0,0,1,0,0);c.fillStyle=['#7fc4bf','#e8d38a','#f0a86a','#e4604f'][s];c.fillRect(0,0,116,116);c.translate(58+Math.round(Math.sin(n*.7))*3,JUL?190:182);c.scale(JUL?1.7:1.85,JUL?1.7:1.85);const f=n<føl.t?føl.u:{};person(c,FOLK.deg,{skygge:0,blunk:n%3.1<.12,stress:s,...f})}
+function fx(o){const sum=(o.sik||0)+(o.led||0)+(o.nerv||0);føl={t:klokke+1.6,u:sum>2?{glad:1,stress:Math.min(1,stress())}:sum<-2?{sjokk:1}:{}};for(const[k,n]of MÅL){const v=Math.round(o[k]||0);if(!v)continue;S[k]=Math.max(0,k==='bud'?S[k]+v:Math.min(100,S[k]+v));toast(`${n} ${v>0?'+':'−'}${Math.abs(v)}${k==='bud'?'k':''}`,v>0?'pluss':'minus')}if(o.poeng)S.poeng+=Math.round(o.poeng);hud()}
 
 // Samtaler
 let snakker=null;
 const pctx=$('pc').getContext('2d');
 function portrett(){if(!snakker)return;const c=pctx,L=FOLK[snakker.id];c.setTransform(1,0,0,1,0,0);c.fillStyle=snakker.id==='hund'?'#ffe04a':['#7fc4bf','#f2b84a','#f0a08c','#a9b8e0'][snakker.id.length%4];c.fillRect(0,0,240,240);
   if(snakker.id==='hund'){c.translate(105,190);c.scale(3.2,3.2);hund(c,klokke);return}
-  c.translate(120,305);c.scale(3.15,3.15);person(c,L,{skygge:0,prat:snakker.skriver?Math.abs(Math.sin(klokke*13)):0,blunk:klokke%3.7<.13,...snakker.u})}
+  c.translate(120,305);c.scale(3.15,3.15);person(c,L,{skygge:0,prat:snakker.skriver?Math.abs(Math.sin(klokke*13)):0,blunk:klokke%3.7<.13,...(snakker.id==='deg'?{stress:stress()}:{}),...snakker.u})}
 const blip=(id,ch,loft)=>{if(id==='hund'){if(Math.random()<.3)Lyd.fx('voff')}else Lyd.stemme(FOLK[id]?.ton||240,ch,loft,.8)};
 // Bare lyd, for replikker inne i minispillene
 function babl(id,s){const v=s.toLowerCase().match(/[aeiouyæøå]/g)||[];let i=0;const n=Math.min(16,v.length),ur=setInterval(()=>{if(i>=n)return clearInterval(ur);blip(id,v[i++],0)},92)}
@@ -251,10 +260,10 @@ const velg=async(id,s,valg,u)=>{const i=await si(id,s,u,valg);if(id!=='deg')awai
 
 async function bruk(t){if(travel||misjon)return;travel=true;$('act').hidden=true;nær=null;spiller.vei=null;const n=NPC[t.id];
   const dx=t.x-spiller.x,dy=t.y-spiller.y;spiller.retn=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);
-  try{const o=åpne().find(o=>o.hvem===t.id);if(o){await o.kjør();if(!S.gjort.includes(o.id)&&!o.avbrutt)S.gjort.push(o.id);o.avbrutt=false;hud();lagre();await sjekk()}else await prat(t)}
+  try{const o=åpne().find(o=>o.hvem===t.id);if(o){await o.kjør();if(!S.gjort.includes(o.id)&&!o.avbrutt)S.gjort.push(o.id);o.avbrutt=false;hud();lagre()}else await prat(t);await sjekk()}
   catch(e){console.error(e)}finally{travel=false;fri=false;hud()}}
 
 let forrige=0;
 function sløyfe(ts){const dt=Math.min(.05,(ts-forrige)/1000||0);forrige=ts;
-  if(!$('title').hidden){klokke+=dt;tittelbilde($('tc'),klokke)}else{oppdater(dt);tegn();portrett()}
+  if(!$('title').hidden){klokke+=dt;tittelbilde($('tc'),klokke)}else{oppdater(dt);tegn();portrett();fjes()}
   requestAnimationFrame(sløyfe)}

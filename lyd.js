@@ -1,6 +1,6 @@
 // Lyd: alt lages i nettleseren. Egen låt i kontor-mockumentary-stil (piano, trekkspill, bass og visper), julesanger med samme band, og stemmer
 const Lyd = {
-  ctx:null, pa:true, alarm:false, steg:0, neste:0, sang:0,
+  ctx:null, pa:true, alarm:false, fart:1, steg:0, neste:0, sang:0,
   start(){
     if(this.ctx){ if(this.ctx.state!=='running') this.ctx.resume?.().catch?.(()=>{}); return }
     try{
@@ -61,7 +61,7 @@ const Lyd = {
       if(this.alarm){ const s=this.steg%16,a=[[50,57,60,65],[49,56,59,65],[48,55,60,63],[49,56,61,64]][(this.steg>>4)%4];
         if(s%4===0)this.tone(this.hz(a[0]-12),t,.18,'triangle',.5); if(s%4!==0)this.tone(this.hz(a[s%4]+12),t,.12,'square',.05); this.sus(t,.03,s%4?.05:.12,7000); if(s===4||s===12)this.sus(t,.12,.22,1800);
         this.neste+=60/152/4; this.steg++; continue }
-      const L=JUL?['jul','kontor']:['kontor'],S0=this.SANGER[L[this.sang%L.length]],k=this.steg,sek=60/S0.bpm/4,s=k%16,bar=k>>4,a=this.AKK[S0.akk[bar]],full=bar>=S0.trommer;
+      const L=JUL?['jul','kontor']:['kontor'],S0=this.SANGER[L[this.sang%L.length]],k=this.steg,sek=60/S0.bpm/4/(this.fart||1),s=k%16,bar=k>>4,a=this.AKK[S0.akk[bar]],full=bar>=S0.trommer;
       // piano i brutte åttendeler
       if(s%2===0){ const m=a[[1,3,2,3,4,3,2,3][s/2]]; this.piano(m,t,s===0?.21:s%8===0?.17:.12) }
       if(s===0)this.piano(a[0]+12,t,.16);

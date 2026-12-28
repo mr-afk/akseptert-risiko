@@ -4,7 +4,6 @@ for(const id of['stian','odd','kim','synne','bjarne'])FOLK[id].nisse=1;
 Object.assign(FOLK.torfinn,{slips:'#c8261f'});
 FOLK.nisse={navn:'En nisse',hud:4,har:'lue',hf:'#fff',sk:'#c8261f',bu:'#8f1b16',skjegg:'#ffffff',stort:1,ton:130};
 FOLK.lucia={navn:'Luciatoget',hud:4,har:'lang',hf:'#e8c767',sk:'#ffffff',bu:'#f0f0f0',krone:1,ton:380};
-FOLK.geir={navn:'Geir. DEN Geir.',hud:2,har:'caps',hf:'#1d8a5b',sk:'#f59b2f',bu:'#f3efe6',briller:1,smil:1,bart:'#b9b6bd',ton:155};
 
 const navneliste=['Nisse2026!','preben / preben (jul)','RibbeEllerPinnekjøtt?','admin / admin','GodJul123 (nytt: GodJul124)','Alarmkode: 2412. Hemmelig!','Samme som i fjor','Gløgg4Ever','Geir2009 (IKKE BYTT)','Rudolf-er-tatt'];
 LAPPER.forEach((l,i)=>l[2]=navneliste[i]);LAPPER[9][2]='Reinsdyr9';
@@ -72,7 +71,7 @@ Object.assign(TX,{
  usb:'Innhold: en minnepinne med «Bjelleklang» og filen «helt_ufarlig_nisse.exe». Testen var bestilt av Preben. Han trodde han hadde bestilt julegaver.',
  traktor:'Traktoren har julelys og programvare fra i år. Den er vårt mest oppdaterte system.',
  runde:[[3.6,20.6,'Vekk Odd','Odd sover på vakt',()=>NPC.odd.uttrykk=null],[13,18.6,'Fjern julekortet med passordet til Bjarne','Passord i et julekort'],[12.5,12.6,'Tøm skriveren for ønskelister','Ledelsens ønskelister i skriveren'],[17,8.5,'Visk «Nisse2026!» av tavla','Passord på tavla i styrerommet'],[29.5,9.5,'Koble julelysene fra serverrommet','Julelys i kjernesvitsjen'],[33,17.6,'Bytt admin/admin på gløggmaskinen','Gløggmaskin med standardpassord'],[38.4,18.6,'Følg den ukjente nissen ut','Ukjent nisse i arkivet',()=>{NPC.stige.borte=true}]],
- slutt:[[2850,'Julens sikkerhetsstjerne','CISO reddet jula. Sjefen tar æren','Dingsverk ble angrepet kl. 15.57 på lille julaften og var oppe igjen før gløggen ble kald. Konsernsjefen fulgte dramaet fra flyplassen og kaller det «en gave til oss alle».'],[2350,'Snill CISO','Hacket før jul, hjemme til ribba','Det gikk faktisk ganske bra. Ledelsen er usikker på hva som skjedde, men CISO-en får julekurv.'],[1700,'Akseptert julerisiko','Dingsverk halter inn i jula','Halve bedriften er oppe. Den andre halvparten er på hytta og har ikke merket noe.'],[0,'På slemlista','Alle dingsene ble kull','Ledelsen har satt ned et utvalg som møtes i romjula. Du er utvalget.']],
+ slutt:[[2850,'Julens sikkerhetsstjerne','CISO reddet jula. Sjefen tar æren','Dingsverk ble angrepet kl. 15.57 på lille julaften og var oppe igjen før gløggen ble kald. Konsernsjefen fulgte dramaet fra flyplassen og kaller det «en gave til oss alle».'],[2200,'Snill CISO','Hacket før jul, hjemme til ribba','Det gikk faktisk ganske bra. Ledelsen er usikker på hva som skjedde, men CISO-en får julekurv.'],[1500,'Akseptert julerisiko','Dingsverk halter inn i jula','Halve bedriften er oppe. Den andre halvparten er på hytta og har ikke merket noe.'],[0,'På slemlista','Alle dingsene ble kull','Ledelsen har satt ned et utvalg som møtes i romjula. Du er utvalget.']],
  ramme1:'(Preben peker på en gullramme med glitter. Det står «CISO» på den.)',ramme2:'Det der er et diplom fra pepperkakekonkurransen.',ramme3:'Nei, du er jo adventslåsen.'
 });
 
@@ -129,7 +128,7 @@ DAGER=[
 ];
 
 async function julefinale(){
-  krise=true;Lyd.alarm=true;Lyd.fx('alarm');rystelse=1;let p=0;const X=(ok,s)=>{p+=ok;fx(s)};
+  krise=true;Lyd.alarm=true;Lyd.fx('alarm');rystelse=1;let p=0;const X=(ok,s)=>{p+=ok;fx(Object.fromEntries(Object.entries(s).map(([k,v])=>[k,v>0&&k!=='nerv'?v*.6:v])))};
   await si('stian','Det skjer. Alle filene heter plutselig «.ribbe». Og juletreet i lobbyen blinker i morse.',{sjokk:1});
   if(S.tiltak.logg){await si('stian','Men romjulsvakta så det i loggen for elleve minutter siden! Med kjeks i munnen!',{glad:1});X(1,{sik:6})}else{await si('stian','Loggen viser at de har vært inne siden første advent. Ingen leste loggen.');X(0,{sik:-6})}
   let v=await velg('stian','Hva gjør vi først?',['Send julekort til alle om at e-posten er nede','Isoler de smittede maskinene og samle kriseteamet','Dra ut hovedsikringen i bygget']);
@@ -155,8 +154,8 @@ async function julefinale(){
   await si('geir',S.flagg.geirkonto?'Dere sperret meg ikke engang nå i uka. Jeg satt og ventet på at noen skulle merke det.':'Dere sperret kontoen min nå i uka. Jeg ble faktisk litt stolt. Så jeg gikk via '+(S.flagg.kaffe?'juletreet i lobbyen. Det kjører Linux.':'gløggmaskinen. admin/admin, folkens.'));
   v=await velg('ragna','Det står en kurv til deg i arkivet, Geir. Den har stått der i tolv år.',['Send den i kveld, med kort fra alle','Be om en kvittering for nøklene først']);
   if(v===0)await si('geir','Med marsipan? … Filene er tilbake. Alle sammen. God jul.',{glad:1}),fx({nerv:8});else await si('geir','Haha! ENDELIG noen som kan offboarding! Filene er tilbake. God jul.',{glad:1}),fx({sik:4});
-  await si('stian','Geir … hva GJØR egentlig serveren din?');
-  await si('geir','Den? Den styrer lyset i Tønsberg.',{glad:1});
+  await si('stian',S.flagg.geirvenn?'Geir … backup hver natt siden 2014. Gjør serveren din noe mer?':'Geir … hva GJØR egentlig serveren din?');
+  await si('geir','Den styrer lyset i Tønsberg.',{glad:1});
   await si('preben','Vi letter nå! Fikk dere det til? Flott! God jul, Chief Informa… nei, nå er det borte igjen!',{glad:1,tommel:1});
   await si('deg','(Snøen faller. Loggene er stille. Du tar en slurk gløgg. God jul.)',{kopp:1,glad:1});
   S.flagg.finale=p;fx({poeng:p*45});S.gjort.push('krise');await slutt();
