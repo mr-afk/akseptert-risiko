@@ -258,7 +258,7 @@ function si(id,s,u={},valg,auto){return new Promise(res=>{let sist=0;Lyd.demp(tr
   d.onclick=e=>{if(!klar){ferdig();return}if(Date.now()-klar<120)return;if(valg){const b=e.target.closest('[data-i]');if(!b)return;slutt(+b.dataset.i)}else slutt()};
   const slutt=r=>{clearTimeout(autoUr);clearInterval(ur);Lyd.demp(false);if(!auto)Lyd.fx('klikk');d.onclick=null;d.hidden=true;v.innerHTML='';snakker=null;res(r)};
 })}
-const velg=async(id,s,valg,u)=>{const i=await si(id,s,u,valg),r=REPLIKK[valg[i]];if(r||id!=='deg')await si('deg',r||valg[i].replace(/^«|»$/g,'').replace(/([^.!?…)])$/,'$1.'),{},null,true);if(HANDLING[valg[i]])await HANDLING[valg[i]]();if(KLIPP[valg[i]])await klipp(KLIPP[valg[i]]);return i};
+const velg=async(id,s,valg,u)=>{const i=await si(id,s,u,valg),r=REPLIKK[valg[i]];if(r||id!=='deg')await si('deg',r||valg[i].replace(/^[«“]|[»”]$/g,'').replace(/([^.!?…)])$/,'$1.'),{},null,true);if(HANDLING[valg[i]])await HANDLING[valg[i]]();if(KLIPP[valg[i]])await klipp(KLIPP[valg[i]]);return i};
 
 async function bruk(t){if(travel||misjon)return;travel=true;$('act').hidden=true;nær=null;spiller.vei=null;const n=NPC[t.id];
   const dx=t.x-spiller.x,dy=t.y-spiller.y;spiller.retn=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);

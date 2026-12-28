@@ -122,7 +122,7 @@ function skjemaspill(){return innled(tx('skjemat','412 spørsmål fra Bayerische
 
 /* Risikomatrisen */
 function matrisespill(){return innled('Risikomatrisen','<p>Du har plassert risikoene riktig. Preben synes matrisen er «litt rød» og drar dem mot det grønne hjørnet.</p><p><b>Trykk på en risiko</b> for å sette den tilbake der den hører hjemme. Den som ligger i rødt til slutt, får kanskje budsjett.</p>').then(()=>new Promise(res=>{
-  const R=TX.risiko||[['Løsepenge-virus',4,0,0,4],['Ingen testet backup',3,1,1,4],['XP styrer fabrikken',4,2,0,3],['Preben sitt passord',3,0,1,3],['Kantina går tom for rømme',0,4,4,0]];
+  const R=TX.risiko||[['Løsepenge-virus',4,0,0,4],['Ingen testet backup',3,1,1,4],['XP styrer fabrikken',4,2,0,3],['Preben sitt passord',2,0,1,3],['Kantina går tom for rømme',0,4,4,0]];
   const farge=(x,y)=>{const v=x+(4-y);return v<3?'#4fae78':v<5?'#f2cf45':v<6?'#f2923a':'#e4382d'};
   const w=vindu(`<h2>Risikomatrisen</h2><div class="bar"><i style="width:100%"></i></div><div class="mx">${Array.from({length:25},(_,i)=>`<i style="background:${farge(i%5,i/5|0)}"></i>`).join('')}${R.map((r,i)=>`<button data-r="${i}">${r[0]}</button>`).join('')}</div><div class="liten" style="display:flex;justify-content:space-between"><span>Opp: sannsynlighet</span><span>Høyre: konsekvens</span></div><div class="boble" id="b">Preben: «Rødt gir dårlig stemning i styret.»</div>`);
   const kn=[...w.querySelectorAll('[data-r]')],hj=R.map(()=>true),sett=i=>{const r=R[i],[x,y]=hj[i]?[r[1],r[2]]:[r[3],r[4]],f=[0,.02,-.02,.0,0][i];kn[i].style.left=Math.min(84,Math.max(16,(x+.5)*20))+'%';kn[i].style.top=Math.max(8,Math.min(92,(y+.5+f)*20))+'%';kn[i].className=hj[i]?'':'sjef'};R.forEach((_,i)=>sett(i));

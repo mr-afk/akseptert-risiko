@@ -73,7 +73,7 @@ Object.assign(TX,{
  liste:'Berit Bolt og den forrige CISO-en',odd:'Han pleier å slippe inn alle som sier «ho».',
  skjemat:'412 spørsmål fra Nordpolen',skjemai:'<p>Nordpolen Logistikk vil vite om dere er sikre før de legger 40 000 dingser i strømpene. Fristen var i går. Leveringen er julaften.</p>',skjemah:'Supplier Security Questionnaire (Ho Ho)',skjemaf:'Nordpolen Logistikk AS, versjon 24.12.',
  aerlig:'Ærlig hele veien. Kunden svarte: «Vi visste det jo allerede, men det er hyggelig når folk sier det selv.» Du er flyttet til snill-lista.',
- risiko:[['Ingen på vakt i romjula',4,0,0,4],['Ingen testet backup',3,1,1,4],['Julelys på fabrikknettet',4,2,0,3],['Preben sitt passord',3,0,1,3],['Kantina går tom for ribbe',0,4,4,0]],rom:'Ribbe derimot. Ribbe er kritisk.',rom2:'ribbe',
+ risiko:[['Ingen på vakt i romjula',4,0,0,4],['Ingen testet backup',3,1,1,4],['Julelys på fabrikknettet',4,2,0,3],['Preben sitt passord',2,0,1,3],['Kantina går tom for ribbe',0,4,4,0]],rom:'Ribbe derimot. Ribbe er kritisk.',rom2:'ribbe',
  bingot:'Juletalen',tale:'juletalen «Varme i en krevende tid»',bingoh:'Varme i en krevende tid',bingos:'Alle klappet for å holde varmen.',bingo:['synergi','KI','i skyen','reise','lavthengende kulene','varm','tradisjon','robust','bærekraftig'],
  snill:'<p class="liten">Lill-Mette kaller det «snill- og slemlista». Det er i praksis samme øvelse.</p>',tiltak:'Ønskelista',tak:'et juletre',
  usb:'Innhold: en minnepinne med «Bjelleklang» og filen «helt_ufarlig_nisse.exe». Testen var bestilt av Preben. Han trodde han hadde bestilt julegaver.',
@@ -163,7 +163,7 @@ async function julefinale(){
   v=await velg('ragna','Det står en kurv til deg i arkivet, Geir. Den har stått der i tolv år.',['Send den i kveld, med kort fra alle','Be om en kvittering for nøklene først']);
   if(v===0)await si('geir','Med marsipan? … Filene er tilbake. Alle sammen. God jul.',{glad:1}),fx({nerv:8});else await si('geir','Haha! ENDELIG noen som kan offboarding! Filene er tilbake. God jul.',{glad:1}),fx({sik:4});
   await si('stian',S.flagg.geirvenn?'Geir … backup hver natt siden 2014. Gjør serveren din noe mer?':'Geir … hva GJØR egentlig serveren din?');
-  await si('geir','Den styrer lyset i Tønsberg.',{glad:1});
+  await si('geir','Den styrer lyset i Bergen.',{glad:1});
   await si('preben','Vi letter nå! Fikk dere det til? Flott! God jul, Chief Informa… nei, nå er det borte igjen!',{glad:1,tommel:1});
   await si('deg','(Snøen faller. Loggene er stille. Du tar en slurk gløgg. God jul.)',{kopp:1,glad:1});
   S.flagg.finale=p;fx({poeng:p*45});S.gjort.push('krise');await slutt();

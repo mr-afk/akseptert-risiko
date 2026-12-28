@@ -131,7 +131,7 @@ async function prat(t){
   if(id==='terminal')return terminal();
   if(id==='plakat'){await si('deg','(På plakaten står det: «PASSORD HØRER IKKE HJEMME I KILDEKODEN».)');return si('deg','(Under har noen skrevet med kulepenn: «Enig! Flytter det i morgen. Hilsen Geir, 2014».)')}
   if(id==='bøtte')return si('deg','Bøtta var her først. Den har lengre ansiennitet og bedre budsjett.');
-  if(id==='geir'){if(S.lapper.length===LAPPER.length&&!S.flagg.geirvenn)return geirserver();const v=await velg('stian','Ikke. Rør. Den.',['Ok, ok','Rør den bitte litt']);if(v){rystelse=1;Lyd.fx('alarm');await si('stian','Lyset gikk i Tønsberg. Alt lys. I hele Tønsberg.',{sjokk:1});if(!S.flagg.tonsberg){S.flagg.tonsberg=1;fx({nerv:-5,poeng:50})}}return}
+  if(id==='geir'){if(S.lapper.length===LAPPER.length&&!S.flagg.geirvenn)return geirserver();const v=await velg('stian','Ikke. Rør. Den.',['Ok, ok','Rør den bitte litt']);if(v){rystelse=1;Lyd.fx('alarm');await si('stian','Lyset gikk i Bergen. Alt lys. I hele Bergen.',{sjokk:1});if(!S.flagg.bergen){S.flagg.bergen=1;fx({nerv:-5,poeng:50})}}return}
   if(id==='jord')return si('deg',tx('traktor','Traktoren har programvare fra i år. Den er vårt mest oppdaterte system.'));
   // små hendelser
   if(id==='preben'&&d===1&&!S.flagg.unntakspurt){S.flagg.unntakspurt=1;const v=await velg('preben','Du, dette med to-faktor. Jeg har bare én faktor. Kan jeg få unntak? Jeg er jo sjefen.',['Greit, du får unntak','Nei. Sjefen er det mest attraktive målet','Si at det er en eksklusiv VIP-pålogging']);
@@ -402,7 +402,7 @@ async function slutt(){
 }
 
 /* Oppstart */
-function tittel(){$('title').hidden=false;$('hud').hidden=true;$('act').hidden=true;igang=false;const l=hentLagret();$('fortsett').hidden=!l;if(l)$('fortsett').textContent=`Fortsett ${DAGER[l.dag].navn.toLowerCase()}`;const T=topp();$('topp').textContent=T.length?`Toppscore: ${T[0].p}${T[0].n?' av '+T[0].n:''}, ${T[0].t}`:''}
+function tittel(){$('title').hidden=false;$('hud').hidden=true;$('act').hidden=true;igang=false;const l=hentLagret();$('fortsett').hidden=!l;if(l)$('fortsett').textContent=`Fortsett ${(SPRAK==='en'?DAGER[l.dag].navn:DAGER[l.dag].navn.toLowerCase())}`;const T=topp();$('topp').textContent=T.length?`Toppscore: ${T[0].p}${T[0].n?' ('+T[0].n+')':''}, ${T[0].t}`:''}
 function inn(){Lyd.start();$('title').hidden=true;$('hud').hidden=false;igang=true;hud()}
 /* Adgangskortet: lag din egen CISO */
 const KVALG={hud:[0,1,2,3,4],har:{d:['lang','bob','hestehale','bolle','krøll','fletter','hijab','kort'],m:['kort','slikk','krøll','skalle','lang','bolle']},hf:['#5b3a26','#1c1512','#d9b56a','#b0532a','#b9b6bd','#e0568a','#2f7f86'],sk:['#e4382d','#27408f','#1d8a5b','#f59b2f','#7b4fd0','#1d1a22','#f3efe6'],briller:[0,1],ekstra:[1,0]};
@@ -427,4 +427,4 @@ $('fortsett').onclick=()=>{const l=hentLagret();if(l)fortsett(l)};
 const IKON=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="#1d1a22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const lydikon=()=>$('lyd').innerHTML=IKON('<path d="M4 9v6h4l5 4V5L8 9z" fill="#1d1a22"/>'+(Lyd.pa?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'));
 $('lyd').onclick=()=>{Lyd.bytt();lydikon()};$('meny').innerHTML=IKON('<path d="M4 6h16M4 12h16M4 18h16"/>');
-$('meny').onclick=async()=>{if(travel||misjon||!ov.hidden)return;travel=true;const w=vindu(`<h2>Pause</h2><p>Trykk for å gå, eller dra fingeren for å styre. Tastatur: piltaster eller WASD, og mellomrom for å bruke ting. Spillet lagres etter hvert oppdrag.</p><p>Poeng så langt: <b>${S.poeng}</b>. Passordlapper: <b>${S.lapper.length} av ${LAPPER.length}</b>.</p><button class="stor" id="a">Tilbake til kaoset</button><button class="stor lys" id="b">Til forsiden</button>`);const v=await Promise.race([klikk(w,'#a').then(()=>0),klikk(w,'#b').then(()=>1)]);lukk();travel=false;if(v){lagre();tittel()}};
+$('meny').onclick=async()=>{if(travel||misjon||!ov.hidden)return;travel=true;const w=vindu(`<h2>Pause</h2><p>Trykk for å gå, eller dra fingeren for å styre. Tastatur: piltaster eller WASD, og mellomrom for å bruke ting. Spillet lagres etter hvert oppdrag.</p><p>Poeng så langt: <b>${S.poeng}</b>. Passordlapper: <b>${S.lapper.length} av ${LAPPER.length}</b>.</p><button class="stor" id="a">Tilbake til kaoset</button><button class="stor lys" id="b">Til forsiden</button>`);q(w,'h2').append(flaggknapp(lagre));const v=await Promise.race([klikk(w,'#a').then(()=>0),klikk(w,'#b').then(()=>1)]);lukk();travel=false;if(v){lagre();tittel()}};
