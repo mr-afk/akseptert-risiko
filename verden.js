@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i), KEY='akseptert-risiko-'+(JUL?'jul-':'')+'
 const NYSPILL=()=>({dag:0,sik:35,led:55,nerv:75,bud:30,poeng:0,tiltak:{},flagg:{},lapper:[],klapp:0,gjort:[],kaffe:0,klappet:-1,hend:0,brukt:[]});
 let S=NYSPILL(), krise=false, travel=false, fri=false, misjon=null, spiller={x:4.5,y:22.5,retn:3,gang:null}, igang=false;
 const lagre=()=>{S.pos=[spiller.x,spiller.y];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const hentLagret=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const hentLagret=()=>{try{return vask(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}};
 const vent=ms=>new Promise(r=>setTimeout(r,ms));
 
 const B=42,H=38;

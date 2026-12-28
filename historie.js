@@ -190,6 +190,24 @@ async function startDag(){travel=true;koffein=0;hTid=14;settOpp();Object.assign(
 async function hjelp(){
   const w=vindu(`<h2>Slik gjør du det</h2><p><b>Trykk</b> der du vil gå, eller <b>dra fingeren</b> for å styre. Trykk på folk og ting for å bruke dem.</p><p>De røde merkene er dagens oppdrag. Når alle er gjort, kjører du hjem.</p><p>Går Sikkerhet, Ledelse eller Nerver i null, er du ferdig som CISO. Kaffe og hund hjelper på nervene. Gule lapper på gulvet er passord. Plukk dem opp.</p><button class="stor">Jeg er klar. Tror jeg</button>`);await klikk(w,'.stor');lukk()}
 
+/* Lagrede data kan være tuklet med. Bare kjente felt med riktig type og størrelse slipper gjennom */
+const heltall=(v,a,b,std)=>Number.isFinite(v)?Math.max(a,Math.min(b,Math.round(v))):std;
+const tekstbit=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+function vask(l){
+  if(!l||typeof l!=='object'||Array.isArray(l)||!Number.isInteger(l.dag)||l.dag<0||l.dag>=DAGER.length)return null;
+  const N=NYSPILL(),r={...N,dag:l.dag},liste=(v,ok)=>Array.isArray(v)?[...new Set(v.filter(ok))]:[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.entries(v):[];
+  for(const k of['sik','led','nerv'])r[k]=heltall(l[k],0,100,N[k]);
+  for(const k of['bud','poeng','klapp','kaffe','hend'])r[k]=heltall(l[k],0,99999,N[k]);
+  r.klappet=heltall(l.klappet,-1,4,-1);
+  r.tiltak=Object.fromEntries(TILTAK.filter(t=>l.tiltak?.[t[0]]).map(t=>[t[0],1]));
+  r.flagg=Object.fromEntries(obj(l.flagg).filter(([k,v])=>/^[a-zæøå0-9]{1,20}$/i.test(k)&&(typeof v==='boolean'||Number.isFinite(v))).slice(0,80));
+  r.gjort=liste(l.gjort,x=>DAGER[l.dag].oppdrag.some(o=>o.id===x));
+  r.lapper=liste(l.lapper,x=>Number.isInteger(x)&&x>=0&&x<LAPPER.length);
+  r.brukt=liste(l.brukt,x=>Number.isInteger(x)&&x>=0&&x<HENDELSER.length);
+  if(Array.isArray(l.pos)&&l.pos.length===2&&l.pos.every(Number.isFinite))r.pos=[l.pos[0],l.pos[1]];
+  if(typeof l.start==='string'&&l.start.length<20000)r.start=l.start;
+  return r}
+
 /* Når målerne synker, får det følger */
 async function oppsøk(id,x){ // noen kommer gående bort til deg
   const n=NPC[id];if(!n)return()=>{};const hj=n.skript||n.hund?[n.hx,n.hy]:[n.x,n.y];n.skript=null;n.vei=null;n.boble=null;
@@ -246,8 +264,8 @@ function avisbilde(cv,L){const d=Math.min(2,devicePixelRatio||1),W=cv.clientWidt
   c.fillStyle=bra?'#d6a062':'#4a6b45';c.fillRect(0,H*.78,W,H);const k=H/120;const P=bra?[['stian',.16,{glad:1}],['ragna',.33,{}],['deg',.5,{kopp:1,glad:1}],['preben',.67,{glad:1,tommel:1}],['bjarne',.84,{blunk:1}]]:[['gamle',.24,{glad:1}],['deg',.44,{kopp:1}]];P.forEach(([id,x,o])=>{c.save();c.translate(W*x,H*.97);c.scale(k,k);person(c,FOLK[id],o);c.restore()})}
 async function tap(t,s){const w=vindu(`<div class="hode">Dingsposten</div><h2>${t}</h2><canvas></canvas><p style="margin-top:12px">${s}</p><button class="stor" id="om">Prøv dagen på nytt</button><button class="stor lys" id="nyu">Begynn en ny uke</button>`,'ark avis');avisbilde(q(w,'canvas'),1);Lyd.fx('feil');
   const v=await Promise.race([klikk(w,'#om').then(()=>1),klikk(w,'#nyu').then(()=>0)]);lukk();
-  if(v&&S.start){const st=S.start;S=JSON.parse(st);S.start=st;S.nerv=Math.max(S.nerv,35);S.led=Math.max(S.led,30);S.sik=Math.max(S.sik,30)}else S=NYSPILL();setTimeout(startDag,0)}
-const topp=()=>{try{return JSON.parse(localStorage.getItem(TOPP))||[]}catch(e){return[]}};
+  if(v&&S.start){const st=S.start;S=vask(JSON.parse(st))||NYSPILL();S.start=st;S.nerv=Math.max(S.nerv,35);S.led=Math.max(S.led,30);S.sik=Math.max(S.sik,30)}else S=NYSPILL();setTimeout(startDag,0)}
+const topp=()=>{try{const T=JSON.parse(localStorage.getItem(TOPP));return Array.isArray(T)?T.filter(x=>x&&Number.isFinite(x.p)).slice(0,5).map(x=>({p:heltall(x.p,0,99999,0),t:tekstbit(x.t,60),n:tekstbit(x.n,18)})):[]}catch(e){return[]}};
 async function slutt(){
   if(S.led<25)TX.sparket=1;else delete TX.sparket;
   const lp=S.lapper.length,sum=Math.round(S.poeng+S.sik*6+S.led*4+S.nerv*3+Math.min(100,S.bud)*2);
@@ -265,7 +283,7 @@ function inn(){Lyd.start();$('title').hidden=true;$('hud').hidden=false;igang=tr
 /* Adgangskortet: lag din egen CISO */
 const KVALG={hud:[0,1,2,3,4],har:{d:['lang','bob','hestehale','bolle','krøll','fletter','hijab','kort'],m:['kort','slikk','krøll','skalle','lang','bolle']},hf:['#5b3a26','#1c1512','#d9b56a','#b0532a','#b9b6bd','#e0568a','#2f7f86'],sk:['#e4382d','#27408f','#1d8a5b','#f59b2f','#7b4fd0','#1d1a22','#f3efe6'],briller:[0,1],ekstra:[1,0]};
 const KORT='akseptert-risiko-kort';let kort={n:'',kj:Math.random()<.5?'d':'m',hud:0,har:0,hf:0,sk:0,briller:0,ekstra:0};
-try{const l=JSON.parse(localStorage.getItem(KORT));if(l){if(!l.kj)l.kj='m';kort={...kort,...l}}}catch(e){}
+try{const l=JSON.parse(localStorage.getItem(KORT));if(l&&typeof l==='object'){kort.n=tekstbit(l.n,18);kort.kj=l.kj==='d'?'d':'m';for(const k of['hud','har','hf','sk','briller','ekstra'])kort[k]=heltall(l[k],0,99,0)}}catch(e){}
 const navn=()=>kort.n||'Ny CISO';
 const kvalg=k=>k==='har'?KVALG.har[kort.kj]:KVALG[k];
 function brukKort(){const g=k=>{const v=kvalg(k);return v[kort[k]%v.length]},d=kort.kj==='d';Object.assign(FOLK.deg,{dame:d,hud:g('hud'),har:g('har'),hf:g('hf'),sk:g('sk'),briller:g('briller'),skjegg:!d&&g('ekstra')?g('hf'):0,perler:d&&g('ekstra'),ton:d?290:165,navn:kort.n||'Du'});if(JUL)FOLK.deg.nisse=1}
@@ -280,7 +298,7 @@ async function adgangskort(){const N={hud:'Hud',har:'Frisyre',hf:'Hårfarge',sk:
   q(w,'#tf').onclick=()=>{for(const k in KVALG)kort[k]=Math.random()*kvalg(k).length|0;Lyd.fx('plukk');brukKort()};
   await klikk(w,'#kk');try{localStorage.setItem(KORT,JSON.stringify(kort))}catch(e){}for(const k in taster)delete taster[k];lukk()}
 $('ny').onclick=async()=>{Lyd.start();await adgangskort();S=NYSPILL();inn();startDag()};
-function fortsett(l){S={...NYSPILL(),...l};inn();if(S.dag===0&&!S.flagg.intro&&!S.gjort.length){S=NYSPILL();return startDag()}settOpp();const p=S.pos&&kan(...S.pos)?S.pos:[4.5,28.6];Object.assign(spiller,{x:p[0],y:p[1],vei:null,mål:null,skript:null});kam.x=p[0];kam.y=spiller.y;travel=false}
+function fortsett(l){l=vask(l);if(!l)return tittel();S=l;inn();if(S.dag===0&&!S.flagg.intro&&!S.gjort.length){S=NYSPILL();return startDag()}settOpp();const p=S.pos&&kan(...S.pos)?S.pos:[4.5,28.6];Object.assign(spiller,{x:p[0],y:p[1],vei:null,mål:null,skript:null});kam.x=p[0];kam.y=spiller.y;travel=false}
 $('fortsett').onclick=()=>{const l=hentLagret();if(l)fortsett(l)};
 const IKON=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="#1d1a22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const lydikon=()=>$('lyd').innerHTML=IKON('<path d="M4 9v6h4l5 4V5L8 9z" fill="#1d1a22"/>'+(Lyd.pa?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'));
